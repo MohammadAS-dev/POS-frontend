@@ -64,7 +64,7 @@ figure.shot figcaption { font-size: 9pt; color: #64748b; margin-top: 4px; }
     <tr><td>Project type</td><td>Individual project</td></tr>
     <tr><td>Front end</td><td>ReactJS · React Router · Tailwind CSS (Vite)</td></tr>
     <tr><td>Live website</td><td>https://__________________ (InfinityFree)</td></tr>
-    <tr><td>Source code</td><td>https://github.com/__________________</td></tr>
+    <tr><td>Source code</td><td>https://github.com/MohammadAS-dev/POS-frontend</td></tr>
     <tr><td>Date</td><td>November 2026</td></tr>
   </table>
 </div>
@@ -166,9 +166,9 @@ figure.shot figcaption { font-size: 9pt; color: #64748b; margin-top: 4px; }
   <h3>3.6 Main flow: making a sale</h3>
   <ol class="flow">
     <li>The cashier logs in and lands on the checkout screen.</li>
-    <li>Products are added by tapping a card, searching by name or typing/scanning a barcode and pressing Enter. The app stops the cashier adding more than the stock available.</li>
+    <li>Products are added by tapping a card, searching by name or typing/scanning a barcode and pressing Enter. Quantities can be typed into the cart or changed with the − and + buttons; the app never lets the cashier sell more than the stock available.</li>
     <li>Several carts can be open at once (for example one per table); each tab can be renamed by double-clicking.</li>
-    <li>An optional discount is applied as a percentage or a fixed amount; totals update instantly.</li>
+    <li>An optional discount is typed as a number and applied as a percentage or a fixed amount; totals update instantly.</li>
     <li>The payment dialog takes cash (with quick amounts and automatic change) or card.</li>
     <li><code>createSale()</code> checks every item, lowers stock, creates an invoice number (e.g. <code>INV-00092</code>) and saves the sale.</li>
     <li>The cart is closed and the app opens the dynamic receipt page <code>/app/sales/92</code>, ready to print.</li>
@@ -407,7 +407,7 @@ export function respond(data, ms = 120) {
   <h3>Git and GitHub</h3>
   <ul>
     <li>The project is a Git repository; <code>node_modules</code> and <code>dist</code> are excluded by <code>.gitignore</code>.</li>
-    <li>Work is committed in small steps (setup, mock API, public pages, POS pages, fixes) and pushed to GitHub.</li>
+    <li>Work is committed in small, described steps and pushed to the public repository <b>https://github.com/MohammadAS-dev/POS-frontend</b> (branch <code>main</code>).</li>
   </ul>
   <h3>Hosting on InfinityFree</h3>
   <ol>
