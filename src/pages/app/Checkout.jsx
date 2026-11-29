@@ -20,6 +20,65 @@ export function cartTotals(cart) {
 
 const stockDot = { ok: 'bg-emerald-500', low: 'bg-amber-500', out: 'bg-rose-500' };
 
+/** Keeps only digits and one decimal point, with at most 2 decimals (e.g. "12.5"). */
+const cleanDecimal = (value) => {
+  const [whole, ...rest] = value.replace(/[^\d.]/g, '').split('.');
+  return rest.length ? `${whole}.${rest.join('').slice(0, 2)}` : whole;
+};
+
+/**
+ * Quantity box: type a number, or use the - and + buttons.
+ * Typing more than the stock is capped at the stock.
+ * Leaving the box empty puts the old quantity back.
+ */
+function QtyInput({ item, max, onChange, onTooMany }) {
+  const [draft, setDraft] = useState(String(item.qty));
+
+  useEffect(() => setDraft(String(item.qty)), [item.qty]);
+
+  const type = (e) => {
+    const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+    setDraft(digits);
+    const n = Number(digits);
+    if (!digits || n < 1) return; // wait until the box is left
+    if (n > max) {
+      onTooMany(max);
+      setDraft(String(max));
+      onChange(max);
+      return;
+    }
+    onChange(n);
+  };
+
+  return (
+    <div className="flex items-center rounded-lg border border-slate-200">
+      <button type="button" className="p-1.5 text-slate-500 hover:text-slate-900" onClick={() => onChange(item.qty - 1)} aria-label={`Decrease ${item.name}`}>
+        <Icon name="minus" className="h-4 w-4" />
+      </button>
+      <input
+        type="text"
+        inputMode="numeric"
+        value={draft}
+        onChange={type}
+        onFocus={(e) => e.target.select()}
+        onBlur={() => setDraft(String(item.qty))}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        className="w-10 border-x border-slate-200 bg-transparent py-1 text-center text-sm font-semibold focus:bg-brand-50 focus:outline-none"
+        aria-label={`Quantity of ${item.name}`}
+      />
+      <button
+        type="button"
+        className="p-1.5 text-slate-500 hover:text-slate-900 disabled:opacity-30"
+        disabled={item.qty >= max}
+        onClick={() => onChange(item.qty + 1)}
+        aria-label={`Increase ${item.name}`}
+      >
+        <Icon name="plus" className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
 function CartTabs({ carts, active, onSwitch, onAdd, onClose, onRename }) {
   const [editing, setEditing] = useState(null);
   return (
@@ -64,6 +123,7 @@ function CartPanel({ cartApi, products, onPay }) {
   const { carts, active, switchCart, addCart, closeCart, renameCart, setQty, setDiscount, clearActive } = cartApi;
   const totals = cartTotals(active);
   const stockOf = (id) => products.find((p) => p.id === id)?.stock ?? 0;
+  const { toast } = useUi();
 
   return (
     <div className="flex h-full flex-col bg-slate-50">
@@ -80,21 +140,12 @@ function CartPanel({ cartApi, products, onPay }) {
                   <p className="truncate text-sm font-medium">{item.name}</p>
                   <p className="text-xs text-slate-500">{money(item.price)} each</p>
                 </div>
-                <div className="flex items-center rounded-lg border border-slate-200">
-                  <button type="button" className="p-1.5 text-slate-500 hover:text-slate-900" onClick={() => setQty(item.productId, item.qty - 1)} aria-label="Decrease">
-                    <Icon name="minus" className="h-4 w-4" />
-                  </button>
-                  <span className="w-7 text-center text-sm font-semibold">{item.qty}</span>
-                  <button
-                    type="button"
-                    className="p-1.5 text-slate-500 hover:text-slate-900 disabled:opacity-30"
-                    disabled={item.qty >= stockOf(item.productId)}
-                    onClick={() => setQty(item.productId, item.qty + 1)}
-                    aria-label="Increase"
-                  >
-                    <Icon name="plus" className="h-4 w-4" />
-                  </button>
-                </div>
+                <QtyInput
+                  item={item}
+                  max={stockOf(item.productId)}
+                  onChange={(qty) => setQty(item.productId, qty)}
+                  onTooMany={(max) => toast(`Only ${max} of ${item.name} in stock.`, 'error')}
+                />
                 <span className="w-16 text-right text-sm font-semibold">{money(item.price * item.qty)}</span>
               </li>
             ))}
@@ -107,13 +158,13 @@ function CartPanel({ cartApi, products, onPay }) {
           <label htmlFor="discount" className="text-sm text-slate-600">Discount</label>
           <input
             id="discount"
-            type="number"
-            min="0"
-            step="0.01"
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
             className="input ml-auto w-24 py-1.5 text-right"
             value={active.discount.value || ''}
             placeholder="0"
-            onChange={(e) => setDiscount({ ...active.discount, value: e.target.value })}
+            onChange={(e) => setDiscount({ ...active.discount, value: cleanDecimal(e.target.value) })}
           />
           <div className="flex overflow-hidden rounded-lg border border-slate-300 text-sm">
             {[['percent', '%'], ['amount', '$']].map(([type, label]) => (
