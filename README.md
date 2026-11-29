@@ -1,0 +1,63 @@
+# SwiftPOS – Web-Based Point of Sale (Phase 1: Front End)
+
+SwiftPOS is a point of sale system for small shops and cafés. Phase 1 is the complete React front end.
+Data is kept in the browser (localStorage) through a mock API layer, so the site runs on any static host.
+Phase 2 will add the Node.js / Express API and the MySQL database.
+
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| UI | React 18 (Vite 5) |
+| Routing | React Router 6 |
+| Styling | Tailwind CSS 3 |
+| Data (phase 1) | Mock API in `src/api/` saving to localStorage |
+| Data (phase 2) | Axios → Node.js / Express → MySQL |
+
+## Run it locally
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # production files in dist/
+```
+
+Demo accounts: **admin / admin123** (Admin) and **cashier / cashier123** (Cashier).
+
+## Pages
+
+| Route | Page | Access |
+|---|---|---|
+| `/` | Home | Public |
+| `/about` | About | Public |
+| `/features` | Features | Public |
+| `/contact` | Contact (validated form + FAQ) | Public |
+| `/login` | Login | Public |
+| `/app` | Dashboard / daily report | Admin, Cashier |
+| `/app/checkout` | Sales screen with multiple carts | Admin, Cashier |
+| `/app/sales` | Sales history | Admin, Cashier |
+| `/app/sales/:saleId` | **Dynamic** – receipt for one sale | Admin, Cashier |
+| `/app/products` | Inventory | Admin |
+| `/app/products/:productId` | **Dynamic** – product details & history | Admin |
+| `/app/purchases` | Stock in from suppliers | Admin |
+| `/app/users` | Users & roles | Admin |
+
+## Deploy to InfinityFree
+
+1. `npm run build`
+2. Upload **everything inside `dist/`** (including the hidden `.htaccess`) to the `htdocs` folder.
+3. The `.htaccess` file sends every route to `index.html`, so links like `/app/products/p3` work on refresh.
+
+## Folder structure
+
+```
+src/
+  api/          mock API (one file per resource) – replaced by Axios calls in phase 2
+  components/   reusable UI (Icon, Modal, ProductForm, badges, cards…)
+  context/      AuthContext (login + roles), UiContext (toasts + confirm dialog)
+  hooks/        useCarts (multiple saved carts)
+  layouts/      PublicLayout (navbar + footer), AppLayout (sidebar)
+  pages/        public pages
+  pages/app/    POS app pages
+  utils/        money / date helpers
+```

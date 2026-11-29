@@ -1,0 +1,435 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SwiftPOS Project Report</title><style>
+@page { size: A4; margin: 18mm 16mm 20mm; }
+@page :first { margin: 0; }
+* { box-sizing: border-box; }
+body { font-family: 'Segoe UI', Inter, Arial, sans-serif; color: #1e293b; font-size: 10.5pt; line-height: 1.55; margin: 0; }
+h1, h2, h3 { color: #0f172a; line-height: 1.25; }
+h2 { font-size: 17pt; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid #4f46e5; break-after: avoid; }
+h3 { font-size: 12.5pt; margin: 18px 0 6px; break-after: avoid; }
+p { margin: 0 0 9px; text-align: justify; }
+ul { margin: 0 0 10px; padding-left: 20px; } li { margin-bottom: 3px; }
+section { break-before: page; }
+.cover { height: 297mm; display: flex; flex-direction: column; justify-content: space-between; padding: 30mm 22mm 24mm;
+  background: linear-gradient(160deg, #eef2ff 0%, #ffffff 55%); break-before: auto; }
+.cover .logo { display: flex; align-items: center; gap: 12px; font-size: 22pt; font-weight: 800; }
+.cover .logo span.b { width: 46px; height: 46px; border-radius: 12px; background: #4f46e5; display: inline-flex; align-items: center; justify-content: center; }
+.cover h1 { font-size: 34pt; margin: 0 0 8px; }
+.cover .sub { font-size: 15pt; color: #4f46e5; font-weight: 600; margin-bottom: 22px; }
+.cover .tag { display: inline-block; background: #e0e7ff; color: #3730a3; border-radius: 99px; padding: 4px 12px; font-size: 10pt; font-weight: 600; }
+.cover table { border-collapse: collapse; font-size: 11pt; }
+.cover td { padding: 5px 18px 5px 0; vertical-align: top; } .cover td:first-child { color: #64748b; width: 150px; }
+.card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; background: #fff; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+table.t { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 6px 0 12px; break-inside: avoid; }
+table.t th { background: #f1f5f9; text-align: left; padding: 6px 8px; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .03em; color: #475569; }
+table.t td { border-top: 1px solid #e2e8f0; padding: 6px 8px; vertical-align: top; }
+code { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 9pt; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+figure { margin: 0 0 14px; }
+figure.code { break-inside: avoid; border: 1px solid #1e293b; border-radius: 8px; overflow: hidden; }
+figure.code figcaption { display: flex; justify-content: space-between; gap: 10px; background: #1e293b; color: #e2e8f0; padding: 6px 10px; font-size: 9pt; font-weight: 600; }
+figure.code figcaption code { background: transparent; color: #a5b4fc; padding: 0; font-weight: 400; }
+figure.code pre { margin: 0; padding: 10px 12px; background: #0f172a; color: #e2e8f0; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 8pt; line-height: 1.45; white-space: pre-wrap; }
+figure.shot { break-inside: avoid; text-align: center; }
+figure.shot img { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; }
+figure.shot figcaption { font-size: 9pt; color: #64748b; margin-top: 4px; }
+.phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.phones img { border-radius: 14px; }
+.arch { display: flex; align-items: stretch; gap: 0; margin: 10px 0 14px; break-inside: avoid; }
+.arch .tier { flex: 1; border: 2px solid #4f46e5; border-radius: 10px; padding: 10px; text-align: center; }
+.arch .tier.later { border-style: dashed; border-color: #94a3b8; }
+.arch .tier b { display: block; font-size: 11pt; } .arch .tier small { color: #64748b; display: block; }
+.arch .arrow { width: 70px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 8pt; color: #64748b; }
+.arch .arrow:before { content: '⟷'; font-size: 20pt; color: #4f46e5; line-height: 1; }
+.badge { display: inline-block; font-size: 8pt; font-weight: 700; padding: 1px 7px; border-radius: 99px; }
+.ok { background: #d1fae5; color: #047857; } .next { background: #fef3c7; color: #b45309; }
+.toc li { display: flex; justify-content: space-between; border-bottom: 1px dotted #cbd5e1; padding: 4px 0; list-style: none; }
+.toc { padding: 0; }
+.note { background: #eef2ff; border-left: 4px solid #4f46e5; padding: 8px 12px; border-radius: 6px; margin: 8px 0 12px; font-size: 10pt; }
+.flow { counter-reset: s; padding: 0; } .flow li { list-style: none; counter-increment: s; position: relative; padding-left: 30px; margin-bottom: 6px; }
+.flow li:before { content: counter(s); position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: #4f46e5; color: #fff; font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 20px; }
+</style></head><body>
+
+<div class="cover">
+  <div class="logo"><span class="b"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span><span>Swift<span style="color:#4f46e5">POS</span></span></div>
+  <div>
+    <span class="tag">Web Development Project · Phase 1 (Front End)</span>
+    <h1 style="margin-top:16px">SwiftPOS</h1>
+    <div class="sub">A Web-Based Point of Sale System for Small Shops and Cafés</div>
+    <p style="max-width:140mm;font-size:12pt;color:#475569;text-align:left">Project report covering the design and implementation of the React front end: system design, technologies, key code and screenshots.</p>
+  </div>
+  <table>
+    <tr><td>Student</td><td><b>Mohammad Al Saleh</b></td></tr>
+    <tr><td>Student ID</td><td>12131991</td></tr>
+    <tr><td>Project type</td><td>Individual project</td></tr>
+    <tr><td>Front end</td><td>ReactJS · React Router · Tailwind CSS (Vite)</td></tr>
+    <tr><td>Live website</td><td>https://__________________ (InfinityFree)</td></tr>
+    <tr><td>Source code</td><td>https://github.com/__________________</td></tr>
+    <tr><td>Date</td><td>November 2026</td></tr>
+  </table>
+</div>
+
+<section>
+  <h2>Table of contents</h2>
+  <ol class="toc">
+    <li><span>1. Abstract</span></li>
+    <li><span>2. Problem statement and objectives</span></li>
+    <li><span>3. System design</span></li>
+    <li><span>4. Technologies used</span></li>
+    <li><span>5. Responsive design and UI/UX</span></li>
+    <li><span>6. Code snippets (key parts)</span></li>
+    <li><span>7. Screenshots</span></li>
+    <li><span>8. Version control and deployment</span></li>
+    <li><span>9. Conclusion and next phase</span></li>
+  </ol>
+
+  <h2 style="margin-top:26px">1. Abstract</h2>
+  <p>Many small shops and cafés still record sales on paper, in spreadsheets or on old cash registers. This leads to slow
+  service, calculation mistakes, items running out without warning and no clear view of what the business sells.
+  <b>SwiftPOS</b> is a browser-based point of sale (POS) system that addresses these problems with a fast checkout screen,
+  live inventory, purchase (stock-in) tracking, daily reports and separate Admin and Cashier roles.</p>
+  <p>This report describes <b>phase 1</b> of the project: the complete front end built with <b>ReactJS</b>,
+  <b>React Router</b> and <b>Tailwind CSS</b>. The website has five public pages (Home, About, Features, Contact, Login)
+  and eight application pages, including two <b>dynamic pages</b> driven by URL parameters
+  (<code>/app/products/:productId</code> and <code>/app/sales/:saleId</code>). The layout is fully responsive, from
+  phones to wide desktop screens. Data is handled by a mock API layer that stores records in the browser, so the site
+  works on free static hosting (InfinityFree) today and can be connected to the planned Node.js / Express / MySQL back
+  end in phase 2 without changing the pages.</p>
+
+  <h2 style="margin-top:22px">2. Problem statement and objectives</h2>
+  <div class="grid2">
+    <div class="card"><b>Slow checkout</b><br>Manual price look-ups create long queues.</div>
+    <div class="card"><b>Calculation errors</b><br>Wrong totals, change and discounts.</div>
+    <div class="card"><b>Unknown stock levels</b><br>Items run out without warning.</div>
+    <div class="card"><b>No sales insight</b><br>Owners cannot see what sells or when.</div>
+  </div>
+  <h3>Objectives</h3>
+  <ul>
+    <li><b>Fast checkout</b>: ring up a sale in seconds using search, category filters or a barcode.</li>
+    <li><b>Live inventory</b>: stock decreases with every sale and increases with every purchase; low stock is flagged.</li>
+    <li><b>Clear reporting</b>: daily revenue, number of sales, average sale, profit, best sellers and a 7-day chart.</li>
+    <li><b>Secure access</b>: Admin and Cashier roles; cashiers cannot change prices, stock or staff.</li>
+    <li><b>Any device</b>: a responsive web application with nothing to install.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>3. System design</h2>
+  <h3>3.1 Architecture</h3>
+  <p>SwiftPOS follows a three-tier architecture. Phase 1 delivers the client tier; a mock API layer inside the client
+  plays the role of the server so that every screen already works with realistic data.</p>
+  <div class="arch">
+    <div class="tier"><b>React client</b><small>Public website + POS app<br>React Router, Tailwind</small><span class="badge ok">Phase 1 · done</span></div>
+    <div class="arrow">HTTP / JSON</div>
+    <div class="tier later"><b>Node.js + Express API</b><small>Business logic, JWT auth,<br>validation</small><span class="badge next">Phase 2</span></div>
+    <div class="arrow">SQL</div>
+    <div class="tier later"><b>MySQL database</b><small>users, products, sales,<br>sale_items, purchases…</small><span class="badge next">Phase 2</span></div>
+  </div>
+  <div class="note">In phase 1 the arrows are replaced by <code>src/api/*.js</code>: each function returns a Promise (like an Axios call) and reads or writes browser <code>localStorage</code>. Pages never touch storage directly, so switching to the real API only changes the <code>api</code> folder.</div>
+
+  <h3>3.2 Front-end structure</h3>
+  <table class="t">
+    <tr><th style="width:24%">Folder</th><th>Responsibility</th></tr>
+    <tr><td><code>src/api/</code></td><td>Mock API: <code>auth</code>, <code>products</code>, <code>sales</code>, <code>purchases</code>, <code>users</code>, <code>reports</code>, <code>messages</code>; <code>db.js</code> (storage) and <code>seed.js</code> (demo data)</td></tr>
+    <tr><td><code>src/context/</code></td><td><code>AuthContext</code> (logged-in user, login/logout, role permissions) and <code>UiContext</code> (toast messages, confirm dialog)</td></tr>
+    <tr><td><code>src/layouts/</code></td><td><code>PublicLayout</code> (navbar, mobile menu, footer) and <code>AppLayout</code> (sidebar, mobile drawer)</td></tr>
+    <tr><td><code>src/components/</code></td><td>Reusable UI: <code>Icon</code>, <code>Modal</code>, <code>ProductForm</code>, <code>RequireAuth</code>, badges, stat cards, empty and loading states</td></tr>
+    <tr><td><code>src/hooks/</code></td><td><code>useCarts</code>: several named carts per cashier, saved across refreshes</td></tr>
+    <tr><td><code>src/pages/</code>, <code>src/pages/app/</code></td><td>One component per page (public site and POS app)</td></tr>
+  </table>
+
+  <h3>3.3 Site map and pages</h3>
+  <table class="t">
+    <tr><th style="width:23%">Route</th><th style="width:20%">Page</th><th style="width:14%">Access</th><th>Content</th></tr>
+    <tr><td><code>/</code></td><td>Home</td><td>Public</td><td>Hero, problem, the four modules, how it works, call to action</td></tr><tr><td><code>/about</code></td><td>About</td><td>Public</td><td>Project goals, architecture, technologies, the developer</td></tr><tr><td><code>/features</code></td><td>Features (Services)</td><td>Public</td><td>Six feature groups with links into the live demo, roadmap</td></tr><tr><td><code>/contact</code></td><td>Contact</td><td>Public</td><td>Validated contact form, contact details, FAQ accordion</td></tr><tr><td><code>/login</code></td><td>Login</td><td>Public</td><td>Username / password form and one-click demo accounts</td></tr><tr><td><code>/app</code></td><td>Dashboard</td><td>Admin, Cashier</td><td>Daily report for any date, 7-day chart, best sellers, stock alerts</td></tr><tr><td><code>/app/checkout</code></td><td>Checkout</td><td>Admin, Cashier</td><td>Product grid, barcode entry, multiple carts, discount, payment</td></tr><tr><td><code>/app/sales</code></td><td>Sales history</td><td>Admin, Cashier</td><td>Date-range filter, “only my sales”, status</td></tr><tr><td><code>/app/sales/:saleId</code></td><td>Receipt (dynamic)</td><td>Admin, Cashier</td><td>Printable receipt for one sale; admin can void it</td></tr><tr><td><code>/app/products</code></td><td>Products</td><td>Admin</td><td>Inventory table, search, category and stock filters, add / edit / delete</td></tr><tr><td><code>/app/products/:productId</code></td><td>Product details (dynamic)</td><td>Admin</td><td>Stats, margin, stock adjustment, sales history of the product</td></tr><tr><td><code>/app/purchases</code></td><td>Purchases</td><td>Admin</td><td>Record goods received from suppliers (stock in) and revert</td></tr><tr><td><code>/app/users</code></td><td>Users &amp; roles</td><td>Admin</td><td>Create staff, change roles, reset passwords, disable, permission matrix</td></tr><tr><td><code>*</code></td><td>Not found</td><td>Public</td><td>404 page for unknown addresses</td></tr>
+  </table>
+</section>
+
+<section>
+  <h3 style="margin-top:0">3.4 Data model</h3>
+  <p>The same entities will become MySQL tables in phase 2 (arrows show foreign keys).</p>
+  <table class="t">
+    <tr><th style="width:18%">Entity</th><th>Fields</th></tr>
+    <tr><td><b>users</b></td><td>id, name, username, password, role (admin | cashier), active</td></tr><tr><td><b>categories</b></td><td>id, name</td></tr><tr><td><b>products</b></td><td>id, name, sku (barcode), categoryId → categories, price, cost, stock, lowStock, icon</td></tr><tr><td><b>sales</b></td><td>id, invoice, date, cashierId → users, subtotal, discount, total, payment (cash | card), paid, change, status (completed | void)</td></tr><tr><td><b>sale_items</b></td><td>saleId → sales, productId → products, name, price, qty  (stored inside each sale in phase 1)</td></tr><tr><td><b>purchases</b></td><td>id, reference, date, supplier, total, status (received | reverted), items [productId, cost, qty]</td></tr>
+  </table>
+
+  <h3>3.5 Roles and permissions</h3>
+  <table class="t">
+    <tr><th>Page</th><th>Admin</th><th>Cashier</th></tr>
+    <tr><td>Dashboard, Checkout, Sales history, Receipts</td><td>✔</td><td>✔ (no voiding)</td></tr>
+    <tr><td>Products, Product details, Purchases</td><td>✔</td><td>✘</td></tr>
+    <tr><td>Users &amp; roles</td><td>✔</td><td>✘</td></tr>
+  </table>
+  <p>Unauthenticated visitors who open an app address are redirected to <code>/login</code> and sent back after logging
+  in. A logged-in cashier opening an admin page sees an “Admins only” message instead of the page.</p>
+
+  <h3>3.6 Main flow: making a sale</h3>
+  <ol class="flow">
+    <li>The cashier logs in and lands on the checkout screen.</li>
+    <li>Products are added by tapping a card, searching by name or typing/scanning a barcode and pressing Enter. The app stops the cashier adding more than the stock available.</li>
+    <li>Several carts can be open at once (for example one per table); each tab can be renamed by double-clicking.</li>
+    <li>An optional discount is applied as a percentage or a fixed amount; totals update instantly.</li>
+    <li>The payment dialog takes cash (with quick amounts and automatic change) or card.</li>
+    <li><code>createSale()</code> checks every item, lowers stock, creates an invoice number (e.g. <code>INV-00092</code>) and saves the sale.</li>
+    <li>The cart is closed and the app opens the dynamic receipt page <code>/app/sales/92</code>, ready to print.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>4. Technologies used</h2>
+  <table class="t">
+    <tr><th style="width:24%">Technology</th><th>Use in the project</th></tr>
+    <tr><td><b>React 18</b></td><td>Component-based user interface; hooks (useState, useEffect, useMemo, useRef) and Context for shared state.</td></tr><tr><td><b>Vite 5</b></td><td>Development server with hot reload and fast production build (one small JS and CSS bundle).</td></tr><tr><td><b>React Router 6</b></td><td>Client-side routing, nested layouts (<code>&lt;Outlet&gt;</code>), URL parameters (<code>useParams</code>) and query strings (<code>useSearchParams</code>).</td></tr><tr><td><b>Tailwind CSS 3</b></td><td>Utility-first styling with responsive prefixes (<code>sm: md: lg: xl:</code>) and <code>print:</code> styles for receipts; custom components (<code>.btn</code>, <code>.card</code>, <code>.input</code>) defined with <code>@apply</code>.</td></tr><tr><td><b>localStorage + mock API</b></td><td>Phase 1 “database”: every API function returns a Promise, exactly like a real HTTP call, so phase 2 only replaces the <code>src/api</code> folder.</td></tr><tr><td><b>Git & GitHub</b></td><td>Version control of the source code and hosting of the repository.</td></tr><tr><td><b>InfinityFree</b></td><td>Free Apache web hosting for the production build; <code>.htaccess</code> rewrites all routes to <code>index.html</code>.</td></tr><tr><td><b>Planned (phase 2)</b></td><td>Node.js + Express REST API, MySQL with foreign keys and transactions, JWT login with bcrypt, Axios.</td></tr>
+  </table>
+
+  <h2 style="margin-top:22px">5. Responsive design and UI/UX</h2>
+  <ul>
+    <li><b>Mobile-first layout</b> with Tailwind breakpoints: grids go from one column on phones to two, three or four columns on larger screens.</li>
+    <li><b>Navigation</b>: the public navbar collapses into a menu button below 768 px; the app sidebar becomes a slide-in drawer below 1024 px.</li>
+    <li><b>Checkout on phones</b>: the cart moves from a side panel into a bottom bar showing the item count and total, which opens a full-height cart panel.</li>
+    <li><b>Wide tables</b> (products, sales, purchases) scroll sideways inside their card so the page itself never scrolls horizontally.</li>
+    <li><b>Feedback</b>: toast messages after every action, confirmation dialogs before destructive actions (delete, void, revert), loading and empty states, inline form validation.</li>
+    <li><b>Clarity</b>: colour-coded stock badges (green / orange / red), consistent buttons, large touch targets, the Inter typeface.</li>
+    <li><b>Accessibility</b>: labelled form fields, <code>aria-label</code> on icon buttons, keyboard support (Enter for barcode, Escape closes dialogs), visible focus rings.</li>
+    <li><b>Printing</b>: <code>print:</code> utilities hide the menus so only the receipt is printed.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. Code snippets (key parts)</h2>
+  
+<figure class="code">
+  <figcaption><span>1. Routing: public pages, protected app pages and the dynamic routes</span><code>src/App.jsx</code></figcaption>
+  <pre>&lt;Routes&gt;
+  {/* Public website */}
+  &lt;Route element={&lt;PublicLayout /&gt;}&gt;
+    &lt;Route path=&quot;/&quot; element={&lt;Home /&gt;} /&gt;
+    &lt;Route path=&quot;/about&quot; element={&lt;About /&gt;} /&gt;
+    &lt;Route path=&quot;/features&quot; element={&lt;Features /&gt;} /&gt;
+    &lt;Route path=&quot;/contact&quot; element={&lt;Contact /&gt;} /&gt;
+    &lt;Route path=&quot;/login&quot; element={&lt;Login /&gt;} /&gt;
+    &lt;Route path=&quot;*&quot; element={&lt;NotFound /&gt;} /&gt;
+  &lt;/Route&gt;
+
+  {/* POS app: needs a login; some pages are admin only */}
+  &lt;Route path=&quot;/app&quot; element={&lt;RequireAuth&gt;&lt;AppLayout /&gt;&lt;/RequireAuth&gt;}&gt;
+    &lt;Route index element={&lt;RequireAuth page=&quot;dashboard&quot;&gt;&lt;Dashboard /&gt;&lt;/RequireAuth&gt;} /&gt;
+    &lt;Route path=&quot;checkout&quot; element={&lt;RequireAuth page=&quot;checkout&quot;&gt;&lt;Checkout /&gt;&lt;/RequireAuth&gt;} /&gt;
+    &lt;Route path=&quot;products&quot; element={&lt;RequireAuth page=&quot;products&quot;&gt;&lt;Products /&gt;&lt;/RequireAuth&gt;} /&gt;
+    &lt;Route path=&quot;products/:productId&quot; element={&lt;RequireAuth page=&quot;products&quot;&gt;&lt;ProductDetail /&gt;&lt;/RequireAuth&gt;} /&gt;
+    &lt;Route path=&quot;sales&quot; element={&lt;RequireAuth page=&quot;sales&quot;&gt;&lt;Sales /&gt;&lt;/RequireAuth&gt;} /&gt;
+    &lt;Route path=&quot;sales/:saleId&quot; element={&lt;RequireAuth page=&quot;sales&quot;&gt;&lt;SaleDetail /&gt;&lt;/RequireAuth&gt;} /&gt;
+    &lt;Route path=&quot;purchases&quot; element={&lt;RequireAuth page=&quot;purchases&quot;&gt;&lt;Purchases /&gt;&lt;/RequireAuth&gt;} /&gt;
+    &lt;Route path=&quot;users&quot; element={&lt;RequireAuth page=&quot;users&quot;&gt;&lt;Users /&gt;&lt;/RequireAuth&gt;} /&gt;
+    &lt;Route path=&quot;*&quot; element={&lt;Navigate to=&quot;/app&quot; replace /&gt;} /&gt;
+  &lt;/Route&gt;
+&lt;/Routes&gt;</pre>
+</figure>
+<figure class="code">
+  <figcaption><span>2. Role-based access: which role can open which page</span><code>src/context/AuthContext.jsx</code></figcaption>
+  <pre>// Which pages each role can open. Admin can open everything.
+export const ROLE_ACCESS = {
+  admin: [&#x27;dashboard&#x27;, &#x27;checkout&#x27;, &#x27;products&#x27;, &#x27;sales&#x27;, &#x27;purchases&#x27;, &#x27;users&#x27;],
+  cashier: [&#x27;dashboard&#x27;, &#x27;checkout&#x27;, &#x27;sales&#x27;],
+};
+
+// inside AuthProvider
+const can = (page) =&gt; Boolean(user &amp;&amp; ROLE_ACCESS[user.role]?.includes(page));
+const isAdmin = user?.role === &#x27;admin&#x27;;</pre>
+</figure>
+<figure class="code">
+  <figcaption><span>3. Route guard component</span><code>src/components/RequireAuth.jsx</code></figcaption>
+  <pre>export default function RequireAuth({ page, children }) {
+  const { user, can } = useAuth();
+  const location = useLocation();
+
+  if (!user) return &lt;Navigate to=&quot;/login&quot; replace state={{ from: location.pathname }} /&gt;;
+
+  if (page &amp;&amp; !can(page)) {
+    // ...shows an &quot;Admins only&quot; card
+  }
+  return children;
+}</pre>
+</figure>
+<figure class="code">
+  <figcaption><span>4. Dynamic page: reading the id from the URL</span><code>src/pages/app/ProductDetail.jsx</code></figcaption>
+  <pre>// Dynamic page: /app/products/:productId
+export default function ProductDetail() {
+  const { productId } = useParams();
+  const navigate = useNavigate();
+  const { toast, confirm } = useUi();
+  const [product, setProduct] = useState(null);
+  const [notFound, setNotFound] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [history, setHistory] = useState(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [adjust, setAdjust] = useState(&#x27;&#x27;);
+
+  const load = () =&gt; {
+    getProduct(productId).then(setProduct).catch(() =&gt; setNotFound(true));
+    productHistory(productId).then(setHistory);
+  };
+
+  useEffect(() =&gt; {
+    setProduct(null);
+    setNotFound(false);
+    load();
+    listCategories().then(setCategories);
+  }, [productId]);</pre>
+</figure>
+</section>
+<section>
+  
+<figure class="code">
+  <figcaption><span>5. Recording a sale (validation, stock update, invoice number)</span><code>src/api/sales.js</code></figcaption>
+  <pre>export function createSale({ items, discount = 0, payment, paid, cashier }) {
+  const db = getDb();
+  if (!items?.length) return fail(&#x27;The cart is empty.&#x27;);
+
+  const lines = [];
+  for (const item of items) {
+    const product = db.products.find((p) =&gt; p.id === item.productId);
+    if (!product) return fail(`&quot;${item.name}&quot; no longer exists.`);
+    if (item.qty &gt; product.stock) return fail(`Only ${product.stock} left of &quot;${product.name}&quot;.`);
+    lines.push({ productId: product.id, name: product.name, price: product.price, qty: item.qty });
+  }
+
+  const subtotal = round2(lines.reduce((s, l) =&gt; s + l.price * l.qty, 0));
+  const discountValue = round2(Math.min(Math.max(Number(discount) || 0, 0), subtotal));
+  const total = round2(subtotal - discountValue);
+  const paidValue = payment === &#x27;card&#x27; ? total : round2(paid);
+  if (paidValue &lt; total) return fail(&#x27;Amount received is less than the total.&#x27;);
+
+  lines.forEach((l) =&gt; {
+    db.products.find((p) =&gt; p.id === l.productId).stock -= l.qty;
+  });
+
+  const id = nextId(&#x27;sale&#x27;);
+  const sale = {
+    id,
+    invoice: `INV-${String(id).padStart(5, &#x27;0&#x27;)}`,
+    date: new Date().toISOString(),
+    cashierId: cashier.id,
+    cashierName: cashier.name,
+    items: lines,
+    subtotal,
+    discount: discountValue,
+    total,
+    payment,
+    paid: paidValue,
+    change: round2(paidValue - total),
+    status: &#x27;completed&#x27;,
+  };
+  db.sales.push(sale);
+  saveDb();
+  return respond(sale, 250);
+}</pre>
+</figure>
+<figure class="code">
+  <figcaption><span>6. Cart totals with percentage or fixed discount</span><code>src/pages/app/Checkout.jsx</code></figcaption>
+  <pre>export function cartTotals(cart) {
+  const subtotal = round2(cart.items.reduce((s, i) =&gt; s + i.price * i.qty, 0));
+  const value = Number(cart.discount.value) || 0;
+  const raw = cart.discount.type === &#x27;percent&#x27; ? (subtotal * Math.min(value, 100)) / 100 : value;
+  const discount = round2(Math.min(Math.max(raw, 0), subtotal));
+  return { subtotal, discount, total: round2(subtotal - discount), count: cart.items.reduce((n, i) =&gt; n + i.qty, 0) };
+}</pre>
+</figure>
+<figure class="code">
+  <figcaption><span>7. Saving carts so a refresh never loses a sale in progress</span><code>src/hooks/useCarts.js</code></figcaption>
+  <pre>const [state, setRawState] = useState(() =&gt; load(key));
+const latest = useRef(state);
+
+// Work out the new state and save it right away. After a sale the page leaves
+// checkout in the same click, so a React effect or queued update would never
+// get to run and the finished cart would come back.
+const setState = (update) =&gt; {
+  const next = typeof update === &#x27;function&#x27; ? update(latest.current) : update;
+  latest.current = next;
+  try {
+    localStorage.setItem(key, JSON.stringify(next));
+  } catch {
+    // carts only last for this visit
+  }
+  setRawState(next);
+};</pre>
+</figure>
+</section>
+<section>
+  
+<figure class="code">
+  <figcaption><span>8. Mock API response (swapped for Axios in phase 2)</span><code>src/api/db.js</code></figcaption>
+  <pre>/** Simulates network latency and returns a copy, like a real API response. */
+export function respond(data, ms = 120) {
+  return new Promise((resolve) =&gt; {
+    setTimeout(() =&gt; resolve(data === undefined ? undefined : structuredClone(data)), ms);
+  });
+}</pre>
+</figure>
+<figure class="code">
+  <figcaption><span>9. Apache rewrite rules for InfinityFree hosting</span><code>public/.htaccess</code></figcaption>
+  <pre># SwiftPOS - single page app routing for Apache (InfinityFree)
+# Sends every request that is not a real file or folder to index.html,
+# so links like /app/products/p3 work when opened or refreshed directly.
+&lt;IfModule mod_rewrite.c&gt;
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+&lt;/IfModule&gt;</pre>
+</figure>
+
+  <h2 style="margin-top:22px">7. Screenshots</h2>
+  <figure class="shot "><img src="img/home.png" alt="Figure 1 – Home page (desktop)"><figcaption>Figure 1 – Home page (desktop)</figcaption></figure>
+</section>
+<section>
+  <figure class="shot "><img src="img/dashboard.png" alt="Figure 2 – Dashboard with daily report, 7-day revenue chart, best sellers and stock alerts"><figcaption>Figure 2 – Dashboard with daily report, 7-day revenue chart, best sellers and stock alerts</figcaption></figure>
+  <figure class="shot "><img src="img/checkout.png" alt="Figure 3 – Checkout: product grid, category filters, multiple carts and discount"><figcaption>Figure 3 – Checkout: product grid, category filters, multiple carts and discount</figcaption></figure>
+</section>
+<section>
+  <figure class="shot "><img src="img/products.png" alt="Figure 4 – Products (inventory) with search, filters and stock badges"><figcaption>Figure 4 – Products (inventory) with search, filters and stock badges</figcaption></figure>
+  <figure class="shot "><img src="img/product.png" alt="Figure 5 – Dynamic product details page (/app/products/p2)"><figcaption>Figure 5 – Dynamic product details page (/app/products/p2)</figcaption></figure>
+</section>
+<section>
+  <figure class="shot "><img src="img/receipt.png" alt="Figure 6 – Dynamic receipt page (/app/sales/40)"><figcaption>Figure 6 – Dynamic receipt page (/app/sales/40)</figcaption></figure>
+  <figure class="shot "><img src="img/features.png" alt="Figure 7 – Features page"><figcaption>Figure 7 – Features page</figcaption></figure>
+</section>
+<section>
+  <div class="phones">
+    <figure class="shot "><img src="img/m-home.jpg" alt="Figure 8 – Home on a phone"><figcaption>Figure 8 – Home on a phone</figcaption></figure>
+    <figure class="shot "><img src="img/m-checkout.jpg" alt="Figure 9 – Checkout on a phone"><figcaption>Figure 9 – Checkout on a phone</figcaption></figure>
+    <figure class="shot "><img src="img/m-cart.jpg" alt="Figure 10 – Slide-up cart on a phone"><figcaption>Figure 10 – Slide-up cart on a phone</figcaption></figure>
+  </div>
+
+  <h2 style="margin-top:18px">8. Version control and deployment</h2>
+  <h3>Git and GitHub</h3>
+  <ul>
+    <li>The project is a Git repository; <code>node_modules</code> and <code>dist</code> are excluded by <code>.gitignore</code>.</li>
+    <li>Work is committed in small steps (setup, mock API, public pages, POS pages, fixes) and pushed to GitHub.</li>
+  </ul>
+  <h3>Hosting on InfinityFree</h3>
+  <ol>
+    <li>Run <code>npm run build</code>. Vite writes the optimised site into <code>dist/</code> (about 85 KB gzipped).</li>
+    <li>Upload the contents of <code>dist/</code>, including the hidden <code>.htaccess</code>, into the <code>htdocs</code> folder with the InfinityFree file manager or FTP.</li>
+    <li>The <code>.htaccess</code> rules send every address to <code>index.html</code>, so React Router can show the right page even when a deep link such as <code>/app/products/p3</code> is opened or refreshed.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>9. Conclusion and next phase</h2>
+  <p>Phase 1 delivers a complete, responsive React front end for SwiftPOS. It meets the project requirements: React with
+  Tailwind CSS, more than five pages (Home, About, Features, Contact, Login and eight app pages), two dynamic pages
+  driven by URL parameters, a layout that works on desktop and mobile, and deployment to free hosting. Beyond the
+  minimum, the application is fully interactive: sales really reduce stock, purchases increase it, voids and reverts
+  undo them, and the dashboard recalculates from the recorded data.</p>
+  <h3>Phase 2 plan</h3>
+  <ul>
+    <li>Build the Node.js / Express REST API with routes for auth, products, sales, purchases, users and reports.</li>
+    <li>Create the MySQL schema (users, categories, products, sales, sale_items, purchases, purchase_items) with foreign keys; use transactions for sales so stock and the sale are always saved together.</li>
+    <li>Secure logins with bcrypt-hashed passwords and JWT tokens checked on every request.</li>
+    <li>Replace the mock functions in <code>src/api/</code> with Axios calls; the pages stay the same.</li>
+  </ul>
+</section>
+</body></html>
