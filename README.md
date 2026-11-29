@@ -1,5 +1,7 @@
 # SwiftPOS – Web-Based Point of Sale (Phase 1: Front End)
 
+**Live site:** https://swiftpos.free.nf
+
 SwiftPOS is a point of sale system for small shops and cafés. Phase 1 is the complete React front end.
 Data is kept in the browser (localStorage) through a mock API layer, so the site runs on any static host.
 Phase 2 will add the Node.js / Express API and the MySQL database.
