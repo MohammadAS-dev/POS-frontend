@@ -22,7 +22,7 @@ npm run dev        # http://localhost:5173
 npm run build      # production files in dist/
 ```
 
-Demo accounts: **admin / admin123** (Admin) and **cashier / cashier123** (Cashier).
+Demo accounts: **Mohammad / admin123** (Admin, Mohammad Al Saleh) and **cashier / cashier123** (Cashier).
 
 ## Pages
 

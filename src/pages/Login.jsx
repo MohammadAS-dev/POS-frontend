@@ -4,7 +4,7 @@ import Icon from '../components/Icon';
 import { useAuth } from '../context/AuthContext';
 
 const demoAccounts = [
-  { role: 'Admin', username: 'admin', password: 'admin123', text: 'Full access: products, purchases, users and reports.' },
+  { role: 'Admin', username: 'Mohammad', password: 'admin123', text: 'Full access: products, purchases, users and reports.' },
   { role: 'Cashier', username: 'cashier', password: 'cashier123', text: 'Checkout, sales history and the dashboard only.' },
 ];
 

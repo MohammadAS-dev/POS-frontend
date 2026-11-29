@@ -4,7 +4,7 @@
 
 import { buildSeed } from './seed';
 
-const KEY = 'swiftpos_db_v1';
+const KEY = 'swiftpos_db_v2'; // v2: Mohammad Al Saleh is the initial admin
 let cache = null;
 
 export function getDb() {

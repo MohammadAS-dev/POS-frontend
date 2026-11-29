@@ -35,7 +35,7 @@ const products = [
 ];
 
 const users = [
-  { id: 'u1', name: 'Karim Nassar', username: 'admin', password: 'admin123', role: 'admin', active: true },
+  { id: 'u1', name: 'Mohammad Al Saleh', username: 'Mohammad', password: 'admin123', role: 'admin', active: true },
   { id: 'u2', name: 'Rami Haddad', username: 'cashier', password: 'cashier123', role: 'cashier', active: true },
   { id: 'u3', name: 'Lina Khoury', username: 'lina', password: 'lina123', role: 'cashier', active: true },
 ];

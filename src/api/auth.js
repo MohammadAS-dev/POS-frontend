@@ -1,6 +1,6 @@
 import { getDb, respond, fail } from './db';
 
-const SESSION_KEY = 'swiftpos_session';
+const SESSION_KEY = 'swiftpos_session_v2';
 
 const publicUser = ({ password, ...user }) => user;
 
