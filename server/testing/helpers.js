@@ -20,6 +20,7 @@ export async function startApi() {
   return {
     tag, // makes test names and barcodes unique
     ids,
+    tokens, // add a token here to make calls as another user
     /** call('admin', 'POST', '/products', {...}) -> { status, data } */
     async call(role, method, path, body) {
       const res = await fetch(base + path, {

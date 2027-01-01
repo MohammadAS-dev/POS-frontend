@@ -5,6 +5,7 @@ import { errorHandler, notFound } from './errors.js';
 import { authRoutes } from './routes/auth.js';
 import { categoryRoutes } from './routes/categories.js';
 import { productRoutes } from './routes/products.js';
+import { userRoutes } from './routes/users.js';
 
 export function createApp() {
   const app = express();
@@ -16,6 +17,7 @@ export function createApp() {
   app.use('/api/auth', authRoutes());
   app.use('/api/categories', categoryRoutes());
   app.use('/api/products', productRoutes());
+  app.use('/api/users', userRoutes());
 
   app.use(notFound);
   app.use(errorHandler);

@@ -28,6 +28,16 @@ export function password(value) {
   return value;
 }
 
+export function role(value) {
+  if (value !== 'admin' && value !== 'cashier') bad('Role must be admin or cashier.');
+  return value;
+}
+
+export function yesNo(value, label) {
+  if (typeof value !== 'boolean') bad(`${label} must be true or false.`);
+  return value;
+}
+
 export function amount(value, label, { fallback } = {}) {
   if (isBlank(value) && fallback !== undefined) return fallback;
   const n = round2(toNumber(value));
