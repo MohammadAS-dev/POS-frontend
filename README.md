@@ -29,7 +29,7 @@ Demo accounts: **Mohammad / admin123** (Admin, Mohammad Al Saleh) and **cashier 
 
 ## Phase 2 API (in progress)
 
-The `server/` folder holds the Express API and the MySQL database. The website already uses it for login and signup. The other pages still use the mock API.
+The `server/` folder holds the Express API and the MySQL database. The website already uses it for login, signup and the product pages. The other pages still use the mock API.
 Start MySQL (WAMP), then:
 
 ```bash
@@ -91,7 +91,7 @@ npm test
 
 1. `npm run build`
 2. Upload **everything inside `dist/`** (including the hidden `.htaccess`) to the `htdocs` folder.
-3. The `.htaccess` file sends every route to `index.html`, so links like `/app/products/p3` work on refresh.
+3. The `.htaccess` file sends every route to `index.html`, so links like `/app/products/3` work on refresh.
 
 ## Folder structure
 

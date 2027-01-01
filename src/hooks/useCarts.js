@@ -17,7 +17,7 @@ function load(key) {
 }
 
 export default function useCarts(userId) {
-  const key = `swiftpos_carts_${userId}`;
+  const key = `swiftpos_carts_v2_${userId}`; // v2: product ids come from the database
   const [state, setRawState] = useState(() => load(key));
   const latest = useRef(state);
 

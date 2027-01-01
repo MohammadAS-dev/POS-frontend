@@ -5,7 +5,7 @@ const blank = { name: '', sku: '', categoryId: '', price: '', cost: '', stock: '
 /** Add / edit product form used in a modal on the Products and Product details pages. */
 export default function ProductForm({ product, categories, onSubmit, onCancel }) {
   const [form, setForm] = useState(() => (product
-    ? { ...product, price: String(product.price), cost: String(product.cost), stock: String(product.stock), lowStock: String(product.lowStock) }
+    ? { ...product, price: String(product.price), cost: String(product.cost), lowStock: String(product.lowStock) }
     : { ...blank, categoryId: categories[0]?.id || '' }));
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -54,14 +54,17 @@ export default function ProductForm({ product, categories, onSubmit, onCancel })
         <label htmlFor="pf-cost" className="label">Cost price ($)</label>
         <input id="pf-cost" type="number" min="0" step="0.01" className="input" value={form.cost} onChange={set('cost')} />
       </div>
-      <div>
-        <label htmlFor="pf-stock" className="label">Stock quantity</label>
-        <input id="pf-stock" type="number" min="0" step="1" className="input" value={form.stock} onChange={set('stock')} />
-      </div>
+      {!product && (
+        <div>
+          <label htmlFor="pf-stock" className="label">Stock quantity</label>
+          <input id="pf-stock" type="number" min="0" step="1" className="input" value={form.stock} onChange={set('stock')} />
+        </div>
+      )}
       <div>
         <label htmlFor="pf-low" className="label">Low-stock alert at</label>
         <input id="pf-low" type="number" min="0" step="1" className="input" value={form.lowStock} onChange={set('lowStock')} />
       </div>
+      {product && <p className="col-span-2 text-sm text-slate-500">To change the stock, open the product and use “Adjust stock”, or record a purchase.</p>}
       {error && <p className="col-span-2 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">{error}</p>}
       <div className="col-span-2 flex justify-end gap-2 pt-2">
         <button type="button" className="btn-outline" onClick={onCancel}>Cancel</button>

@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import Modal from '../../components/Modal';
 import ProductForm from '../../components/ProductForm';
-import { PageHeader, StockBadge, Loading, EmptyState } from '../../components/ui';
+import { PageHeader, StockBadge, Loading, LoadError, EmptyState } from '../../components/ui';
 import { listProducts, listCategories, createProduct, updateProduct, deleteProduct } from '../../api/products';
 import { useUi } from '../../context/UiContext';
 import { money, stockLevel } from '../../utils/format';
@@ -14,16 +14,23 @@ export default function Products() {
   const [params, setParams] = useSearchParams();
   const [products, setProducts] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [loadError, setLoadError] = useState('');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [editing, setEditing] = useState(null); // null = closed, {} = new, product = edit
   const stockFilter = params.get('filter') || 'all';
 
-  const load = () => listProducts().then(setProducts);
-  useEffect(() => {
-    load();
-    listCategories().then(setCategories);
-  }, []);
+  const load = async () => {
+    try {
+      const [newCategories, newProducts] = await Promise.all([listCategories(), listProducts()]);
+      setCategories(newCategories);
+      setProducts(newProducts);
+      setLoadError('');
+    } catch (err) {
+      setLoadError(err.message);
+    }
+  };
+  useEffect(() => { load(); }, []);
 
   const catName = (id) => categories.find((c) => c.id === id)?.name || '—';
 
@@ -32,7 +39,7 @@ export default function Products() {
     const q = query.trim().toLowerCase();
     return products.filter((p) => {
       const level = stockLevel(p);
-      return (category === 'all' || p.categoryId === category)
+      return (category === 'all' || String(p.categoryId) === category)
         && (stockFilter === 'all' || (stockFilter === 'low' ? level !== 'ok' : level === stockFilter))
         && (!q || p.name.toLowerCase().includes(q) || p.sku.includes(q));
     });
@@ -58,11 +65,16 @@ export default function Products() {
       danger: true,
     });
     if (!ok) return;
-    await deleteProduct(product.id);
-    toast('Product deleted.');
+    try {
+      await deleteProduct(product.id);
+      toast('Product deleted.');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
     load();
   };
 
+  if (loadError) return <LoadError message={loadError} onRetry={load} />;
   if (!products) return <Loading />;
 
   const counts = {

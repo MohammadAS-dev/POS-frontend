@@ -3,9 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import Modal from '../../components/Modal';
 import ProductForm from '../../components/ProductForm';
-import { StockBadge, Loading, EmptyState } from '../../components/ui';
-import { getProduct, listCategories, updateProduct, deleteProduct, adjustStock } from '../../api/products';
-import { productHistory } from '../../api/reports';
+import { StockBadge, Loading, LoadError, EmptyState } from '../../components/ui';
+import { getProduct, listCategories, updateProduct, deleteProduct, adjustStock, productHistory } from '../../api/products';
 import { useUi } from '../../context/UiContext';
 import { money, dateTime, round2 } from '../../utils/format';
 
@@ -16,21 +15,29 @@ export default function ProductDetail() {
   const { toast, confirm } = useUi();
   const [product, setProduct] = useState(null);
   const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [categories, setCategories] = useState([]);
   const [history, setHistory] = useState(null);
   const [editOpen, setEditOpen] = useState(false);
   const [adjust, setAdjust] = useState('');
 
-  const load = () => {
-    getProduct(productId).then(setProduct).catch(() => setNotFound(true));
-    productHistory(productId).then(setHistory);
+  const load = async () => {
+    try {
+      const [newProduct, newHistory, newCategories] = await Promise.all([getProduct(productId), productHistory(productId), listCategories()]);
+      setProduct(newProduct);
+      setHistory(newHistory);
+      setCategories(newCategories);
+      setLoadError('');
+    } catch (err) {
+      if (err.status === 404) setNotFound(true);
+      else setLoadError(err.message);
+    }
   };
 
   useEffect(() => {
     setProduct(null);
     setNotFound(false);
     load();
-    listCategories().then(setCategories);
   }, [productId]);
 
   if (notFound) {
@@ -45,6 +52,7 @@ export default function ProductDetail() {
       </div>
     );
   }
+  if (loadError) return <LoadError message={loadError} onRetry={load} />;
   if (!product || !history) return <Loading />;
 
   const category = categories.find((c) => c.id === product.categoryId)?.name || '—';
@@ -70,11 +78,15 @@ export default function ProductDetail() {
   };
 
   const remove = async () => {
-    const ok = await confirm({ title: `Delete ${product.name}?`, message: 'This cannot be undone.', confirmText: 'Delete', danger: true });
+    const ok = await confirm({ title: `Delete ${product.name}?`, message: 'The product is removed from the catalogue. Past sales keep their records.', confirmText: 'Delete', danger: true });
     if (!ok) return;
-    await deleteProduct(product.id);
-    toast('Product deleted.');
-    navigate('/app/products');
+    try {
+      await deleteProduct(product.id);
+      toast('Product deleted.');
+      navigate('/app/products');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
   };
 
   return (
@@ -124,7 +136,7 @@ export default function ProductDetail() {
         </div>
 
         <div className="card lg:col-span-2">
-          <h2 className="p-5 pb-3 font-semibold text-slate-900">Sales history</h2>
+          <h2 className="p-5 pb-3 font-semibold text-slate-900">Sales history{history.rows.length === 100 && <span className="ml-2 text-sm font-normal text-slate-500">latest 100</span>}</h2>
           {history.rows.length === 0 ? (
             <EmptyState icon="receipt" title="Not sold yet" />
           ) : (

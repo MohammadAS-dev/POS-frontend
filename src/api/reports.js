@@ -62,17 +62,3 @@ export function bestSellers(days = 30, limit = 5) {
     }));
   return respond(Object.values(totals).sort((a, b) => b.qty - a.qty).slice(0, limit));
 }
-
-/** Sales history for one product (used on the product details page). */
-export function productHistory(productId) {
-  const rows = [];
-  completed().forEach((s) => s.items
-    .filter((i) => i.productId === productId)
-    .forEach((i) => rows.push({ saleId: s.id, invoice: s.invoice, date: s.date, qty: i.qty, price: i.price })));
-  rows.reverse();
-  return respond({
-    rows,
-    unitsSold: rows.reduce((n, r) => n + r.qty, 0),
-    revenue: round2(rows.reduce((n, r) => n + r.qty * r.price, 0)),
-  });
-}

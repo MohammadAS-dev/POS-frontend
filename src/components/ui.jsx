@@ -82,3 +82,12 @@ export function Loading({ text = 'Loading…' }) {
     </div>
   );
 }
+
+/** Shown instead of a page whose data could not be loaded. */
+export function LoadError({ message, onRetry }) {
+  return (
+    <div className="card" role="alert">
+      <EmptyState icon="alert" title="Could not load this page" text={message} action={<button type="button" className="btn-primary" onClick={onRetry}>Try again</button>} />
+    </div>
+  );
+}
