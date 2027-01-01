@@ -42,6 +42,7 @@ npm test
 
 | Endpoint | Purpose |
 |---|---|
+| `POST /api/auth/signup` | Creates a cashier account that waits for an admin's approval |
 | `POST /api/auth/login` | Checks the password and returns a token |
 | `GET /api/auth/me` | Returns the logged-in user |
 | `GET /api/categories` | Category list |

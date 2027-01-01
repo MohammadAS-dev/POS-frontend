@@ -16,6 +16,18 @@ export function text(value, label, max) {
   return result;
 }
 
+export function username(value) {
+  const result = typeof value === 'string' ? value.trim() : '';
+  if (!/^[a-z0-9_.]{3,20}$/i.test(result)) bad('Username: 3-20 letters, numbers, dots or underscores.');
+  return result;
+}
+
+export function password(value) {
+  if (typeof value !== 'string' || value.length < 6) bad('Password must be at least 6 characters.');
+  if (Buffer.byteLength(value) > 72) bad('Password is too long.'); // bcrypt ignores anything after 72 bytes
+  return value;
+}
+
 export function amount(value, label, { fallback } = {}) {
   if (isBlank(value) && fallback !== undefined) return fallback;
   const n = round2(toNumber(value));

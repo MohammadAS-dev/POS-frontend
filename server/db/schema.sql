@@ -8,7 +8,9 @@ CREATE TABLE users (
   password_hash CHAR(60)     NOT NULL,            -- bcrypt hash, never the real password
   role          ENUM('admin', 'cashier') NOT NULL DEFAULT 'cashier',
   active        BOOLEAN      NOT NULL DEFAULT TRUE, -- staff are disabled, not deleted
-  created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+  approved      BOOLEAN      NOT NULL DEFAULT TRUE, -- FALSE after signup, until an admin accepts the account
+  created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT chk_users_approved CHECK (approved OR NOT active) -- a waiting account can never be active
 ) ENGINE=InnoDB;
 
 CREATE TABLE categories (
