@@ -26,6 +26,31 @@ npm run build      # production files in dist/
 
 Demo accounts: **Mohammad / admin123** (Admin, Mohammad Al Saleh) and **cashier / cashier123** (Cashier).
 
+## Phase 2 API (in progress)
+
+The `server/` folder holds the Express API and the MySQL database. The website does not use it yet.
+Start MySQL (WAMP), then:
+
+```bash
+cd server
+npm install
+cp .env.example .env   # then fill in JWT_SECRET
+npm run db:setup       # creates the swiftpos database with demo data
+npm run dev            # http://localhost:5000/api
+npm test
+```
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/auth/login` | Checks the password and returns a token |
+| `GET /api/auth/me` | Returns the logged-in user |
+| `GET /api/categories` | Category list |
+| `POST /api/categories`, `PUT` / `DELETE /api/categories/:id` | Manage categories (admin) |
+| `GET /api/products`, `GET /api/products/:id` | Products (cashiers do not see the cost price) |
+| `POST /api/products`, `PUT` / `DELETE /api/products/:id` | Manage products (admin). `PUT` never changes stock |
+| `PATCH /api/products/:id/stock` | Add or remove stock, e.g. `{ "change": -2 }` (admin) |
+| `GET /api/products/:id/history` | Sales of one product (admin) |
+
 ## Pages
 
 | Route | Page | Access |
