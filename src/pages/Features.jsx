@@ -56,6 +56,7 @@ const features = [
     link: '/app/users',
     points: [
       'Login page with Admin and Cashier roles',
+      'Staff can sign up; an admin approves each account',
       'Cashiers see only checkout, sales and the dashboard',
       'Admins add staff, change roles, reset passwords, disable accounts',
     ],
@@ -73,9 +74,9 @@ const features = [
 ];
 
 const roadmap = [
-  { phase: 'Phase 1', title: 'Front end', status: 'Done', text: 'All screens built in React with demo data stored in the browser.' },
-  { phase: 'Phase 2', title: 'Back end & database', status: 'Next', text: 'Node.js / Express REST API, MySQL tables, JWT login with bcrypt.' },
-  { phase: 'Phase 3', title: 'Testing & launch', status: 'Planned', text: 'End-to-end testing, bug fixes and production deployment.' },
+  { phase: 'Phase 1', title: 'Front end', status: 'Done', text: 'All screens built in React for the shop and the public website.' },
+  { phase: 'Phase 2', title: 'Back end & database', status: 'Done', text: 'Node.js / Express REST API, MySQL tables, JWT login with bcrypt.' },
+  { phase: 'Phase 3', title: 'Testing & launch', status: 'Next', text: 'End-to-end testing, bug fixes and production deployment.' },
 ];
 
 export default function Features() {

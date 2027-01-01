@@ -74,6 +74,20 @@ export default function useCarts(userId) {
       ...c,
       items: qty <= 0 ? c.items.filter((i) => i.productId !== productId) : c.items.map((i) => (i.productId === productId ? { ...i, qty } : i)),
     })),
+    /** Gives every cart the current names and prices, and removes products that are no longer sold. */
+    syncProducts: (products) => setState((s) => {
+      const byId = new Map(products.map((p) => [p.id, p]));
+      return {
+        ...s,
+        carts: s.carts.map((c) => ({
+          ...c,
+          items: c.items.filter((i) => byId.has(i.productId)).map((i) => {
+            const { name, price, icon } = byId.get(i.productId);
+            return { ...i, name, price, icon };
+          }),
+        })),
+      };
+    }),
     setDiscount: (discount) => updateActive((c) => ({ ...c, discount })),
     clearActive: () => updateActive((c) => ({ ...c, items: [], discount: { type: 'percent', value: 0 } })),
   };

@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import Modal from '../../components/Modal';
-import { Loading, EmptyState } from '../../components/ui';
+import { Loading, LoadError, EmptyState } from '../../components/ui';
 import { listProducts, listCategories } from '../../api/products';
 import { createSale } from '../../api/sales';
 import { useAuth } from '../../context/AuthContext';
 import { useUi } from '../../context/UiContext';
 import useCarts from '../../hooks/useCarts';
+import useData from '../../hooks/useData';
 import { money, round2, stockLevel } from '../../utils/format';
 
 export function cartTotals(cart) {
@@ -263,8 +264,8 @@ export default function Checkout() {
   const { toast } = useUi();
   const navigate = useNavigate();
   const cartApi = useCarts(user.id);
-  const [products, setProducts] = useState(null);
-  const [categories, setCategories] = useState([]);
+  const { data, error, reload } = useData(() => Promise.all([listProducts(), listCategories()]));
+  const [products, categories] = data ?? [null, []];
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [barcode, setBarcode] = useState('');
@@ -274,9 +275,8 @@ export default function Checkout() {
   const barcodeRef = useRef(null);
 
   useEffect(() => {
-    listProducts().then(setProducts);
-    listCategories().then(setCategories);
-  }, []);
+    if (products) cartApi.syncProducts(products);
+  }, [products]);
 
   const visible = useMemo(() => {
     if (!products) return [];
@@ -315,19 +315,20 @@ export default function Checkout() {
         discount: totals.discount,
         payment,
         paid,
-        cashier: user,
+        total: totals.total,
       });
       cartApi.closeCart(cartApi.active.id);
       toast(`Sale ${sale.invoice} completed.`);
       navigate(`/app/sales/${sale.id}`, { state: { justSold: true } });
     } catch (err) {
       toast(err.message, 'error');
-      listProducts().then(setProducts);
+      reload(); // shows the new stock and prices
       setBusy(false);
       setPayOpen(false);
     }
   };
 
+  if (error) return <LoadError message={error.message} onRetry={reload} />;
   if (!products) return <Loading />;
 
   return (

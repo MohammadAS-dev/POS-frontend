@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { PageHeader, StatusBadge, Loading, EmptyState } from '../../components/ui';
+import { PageHeader, StatusBadge, Loading, LoadError, EmptyState } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { listSales } from '../../api/sales';
 import { useAuth } from '../../context/AuthContext';
+import useData from '../../hooks/useData';
 import { money, dateTime, toDateInput, daysAgo, round2 } from '../../utils/format';
 
 const presets = [
@@ -17,12 +18,7 @@ export default function Sales() {
   const navigate = useNavigate();
   const [range, setRange] = useState({ from: toDateInput(daysAgo(6)), to: toDateInput() });
   const [mineOnly, setMineOnly] = useState(!isAdmin);
-  const [sales, setSales] = useState(null);
-
-  useEffect(() => {
-    setSales(null);
-    listSales(range).then(setSales);
-  }, [range]);
+  const { data: sales, error, reload } = useData(() => listSales(range), [range]);
 
   const visible = (sales || []).filter((s) => !mineOnly || s.cashierId === user.id);
   const completed = visible.filter((s) => s.status === 'completed');
@@ -32,7 +28,7 @@ export default function Sales() {
     <>
       <PageHeader
         title="Sales history"
-        subtitle={sales ? `${completed.length} completed sales · ${money(total)}` : 'Loading…'}
+        subtitle={sales ? `${completed.length} completed sales · ${money(total)}` : error ? '' : 'Loading…'}
         actions={<Link to="/app/checkout" className="btn-primary"><Icon name="cart" className="h-4 w-4" />New sale</Link>}
       />
 
@@ -61,7 +57,7 @@ export default function Sales() {
           </label>
         </div>
 
-        {!sales ? <Loading /> : visible.length === 0 ? (
+        {error ? <LoadError message={error.message} onRetry={reload} /> : !sales ? <Loading /> : visible.length === 0 ? (
           <EmptyState icon="receipt" title="No sales in this period" text="Pick other dates or ring up a new sale." />
         ) : (
           <div className="overflow-x-auto">

@@ -91,7 +91,7 @@ export default function PublicLayout() {
         </div>
         <div className="border-t border-slate-800">
           <p className="container-page py-5 text-xs">
-            © {new Date().getFullYear()} SwiftPOS · Web project by Mohammad Al Saleh · Phase 1 (front end)
+            © {new Date().getFullYear()} SwiftPOS · Web project by Mohammad Al Saleh
           </p>
         </div>
       </footer>

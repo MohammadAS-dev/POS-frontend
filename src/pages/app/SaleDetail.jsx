@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import Icon from '../../components/Icon';
-import { StatusBadge, Loading, EmptyState } from '../../components/ui';
+import { StatusBadge, Loading, LoadError, EmptyState } from '../../components/ui';
 import { getSale, voidSale } from '../../api/sales';
 import { useAuth } from '../../context/AuthContext';
 import { useUi } from '../../context/UiContext';
+import useData from '../../hooks/useData';
 import { money, dateTime } from '../../utils/format';
 
 // Dynamic page: /app/sales/:saleId shows the receipt for one sale.
@@ -13,22 +13,16 @@ export default function SaleDetail() {
   const { state } = useLocation();
   const { isAdmin } = useAuth();
   const { toast, confirm } = useUi();
-  const [sale, setSale] = useState(null);
-  const [notFound, setNotFound] = useState(false);
+  const { data: sale, error, reload } = useData(() => getSale(saleId), [saleId]);
 
-  useEffect(() => {
-    setSale(null);
-    setNotFound(false);
-    getSale(saleId).then(setSale).catch(() => setNotFound(true));
-  }, [saleId]);
-
-  if (notFound) {
+  if (error?.status === 404) {
     return (
       <div className="card">
         <EmptyState icon="receipt" title="Sale not found" text={`There is no sale number ${saleId}.`} action={<Link to="/app/sales" className="btn-primary">Back to sales</Link>} />
       </div>
     );
   }
+  if (error) return <LoadError message={error.message} onRetry={reload} />;
   if (!sale) return <Loading />;
 
   const onVoid = async () => {
@@ -40,11 +34,12 @@ export default function SaleDetail() {
     });
     if (!ok) return;
     try {
-      setSale(await voidSale(sale.id));
+      await voidSale(sale.id);
       toast('Sale voided and stock returned.');
     } catch (err) {
       toast(err.message, 'error');
     }
+    reload();
   };
 
   return (

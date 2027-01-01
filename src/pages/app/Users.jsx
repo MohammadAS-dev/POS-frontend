@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Icon from '../../components/Icon';
 import Modal from '../../components/Modal';
-import { PageHeader, Loading } from '../../components/ui';
+import { PageHeader, Loading, LoadError } from '../../components/ui';
 import { listUsers, createUser, updateUser, deleteUser } from '../../api/users';
 import { useAuth, ROLE_ACCESS } from '../../context/AuthContext';
 import { useUi } from '../../context/UiContext';
+import useData from '../../hooks/useData';
 
 const pageLabels = {
   dashboard: 'Dashboard', checkout: 'Checkout', sales: 'Sales', products: 'Products', purchases: 'Purchases', users: 'Users & roles',
@@ -13,15 +14,18 @@ const pageLabels = {
 function UserForm({ onSubmit, onCancel }) {
   const [form, setForm] = useState({ name: '', username: '', password: '', role: 'cashier' });
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const set = (f) => (e) => setForm((s) => ({ ...s, [f]: e.target.value }));
 
   const submit = async (e) => {
     e.preventDefault();
     setError('');
+    setSaving(true);
     try {
       await onSubmit(form);
     } catch (err) {
       setError(err.message);
+      setSaving(false);
     }
   };
 
@@ -55,7 +59,7 @@ function UserForm({ onSubmit, onCancel }) {
       {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" className="btn-outline" onClick={onCancel}>Cancel</button>
-        <button type="submit" className="btn-primary">Create user</button>
+        <button type="submit" className="btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Create user'}</button>
       </div>
     </form>
   );
@@ -64,30 +68,36 @@ function UserForm({ onSubmit, onCancel }) {
 export default function Users() {
   const { user: me } = useAuth();
   const { toast, confirm } = useUi();
-  const [users, setUsers] = useState(null);
+  const { data: users, error, reload } = useData(listUsers);
   const [adding, setAdding] = useState(false);
   const [resetFor, setResetFor] = useState(null);
   const [newPassword, setNewPassword] = useState('');
-
-  const load = () => listUsers().then(setUsers);
-  useEffect(() => { load(); }, []);
 
   const change = async (u, changes, message) => {
     try {
       await updateUser(u.id, changes);
       toast(message);
-      load();
     } catch (err) {
       toast(err.message, 'error');
     }
+    reload();
   };
 
   const remove = async (u) => {
-    const ok = await confirm({ title: `Delete ${u.name}?`, message: 'They will no longer be able to log in. Their past sales stay in the history.', confirmText: 'Delete', danger: true });
+    const ok = await confirm({
+      title: `Delete ${u.name}?`,
+      message: u.approved ? 'The account is removed for good. Staff with past sales cannot be deleted, only disabled.' : 'This signup is refused and the account is removed.',
+      confirmText: 'Delete',
+      danger: true,
+    });
     if (!ok) return;
-    await deleteUser(u.id);
-    toast('User deleted.');
-    load();
+    try {
+      await deleteUser(u.id);
+      toast('User deleted.');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+    reload();
   };
 
   const savePassword = async (e) => {
@@ -111,7 +121,7 @@ export default function Users() {
       />
 
       <div className="card">
-        {!users ? <Loading /> : (
+        {error ? <LoadError message={error.message} onRetry={reload} /> : !users ? <Loading /> : (
           <div className="overflow-x-auto">
             <table className="table">
               <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th className="text-right">Actions</th></tr></thead>
@@ -140,7 +150,7 @@ export default function Users() {
                         </select>
                       </td>
                       <td>
-                        <button
+                        {!u.approved ? <span className="badge bg-amber-100 text-amber-700">Waiting</span> : <button
                           type="button"
                           disabled={self}
                           onClick={() => change(u, { active: !u.active }, u.active ? `${u.name} disabled.` : `${u.name} enabled.`)}
@@ -148,9 +158,12 @@ export default function Users() {
                           title={self ? 'You cannot disable yourself' : 'Click to change'}
                         >
                           {u.active ? 'Active' : 'Disabled'}
-                        </button>
+                        </button>}
                       </td>
                       <td className="text-right">
+                        {!u.approved && (
+                          <button type="button" className="btn-primary btn-sm" onClick={() => change(u, { approved: true }, `${u.name} can now log in.`)}><Icon name="check" className="h-4 w-4" />Approve</button>
+                        )}
                         <button type="button" className="btn-ghost btn-sm" onClick={() => setResetFor(u)}><Icon name="lock" className="h-4 w-4" />Password</button>
                         {!self && (
                           <button type="button" className="rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600" onClick={() => remove(u)} aria-label={`Delete ${u.name}`}>
@@ -196,7 +209,7 @@ export default function Users() {
               const u = await createUser(form);
               toast(`${u.name} can now log in as ${u.username}.`);
               setAdding(false);
-              load();
+              reload();
             }}
           />
         )}

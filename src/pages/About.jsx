@@ -10,8 +10,8 @@ const goals = [
 
 const stack = [
   { icon: 'code', layer: 'Front end', status: 'Phase 1 · done', items: ['React 18 with Vite', 'React Router for pages', 'Tailwind CSS for styling'] },
-  { icon: 'server', layer: 'Back end', status: 'Phase 2', items: ['Node.js + Express REST API', 'JWT login, bcrypt passwords', 'Axios calls from React'] },
-  { icon: 'database', layer: 'Database', status: 'Phase 2', items: ['MySQL relational database', 'users, products, categories, sales…', 'Foreign keys and transactions'] },
+  { icon: 'server', layer: 'Back end', status: 'Phase 2 · done', items: ['Node.js + Express REST API', 'JWT login, bcrypt passwords', 'Axios calls from React'] },
+  { icon: 'database', layer: 'Database', status: 'Phase 2 · done', items: ['MySQL relational database', 'users, products, categories, sales…', 'Foreign keys and transactions'] },
 ];
 
 export default function About() {
@@ -59,8 +59,8 @@ export default function About() {
           <h2 className="text-2xl font-bold text-slate-900">Architecture & technologies</h2>
           <p className="mt-2 max-w-2xl text-slate-600">
             A three-tier design: the React client talks to a Node.js / Express API over HTTP and JSON, and the API
-            stores everything in MySQL. This first phase delivers the complete front end with demo data kept in
-            the browser.
+            stores everything in MySQL. Phase 1 delivered the front end, and phase 2 added the
+            API and the database.
           </p>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {stack.map((s) => (

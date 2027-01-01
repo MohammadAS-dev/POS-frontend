@@ -1,10 +1,11 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useState } from 'react';
 import Icon from '../../components/Icon';
 import Modal from '../../components/Modal';
-import { PageHeader, StatusBadge, Loading, EmptyState } from '../../components/ui';
+import { PageHeader, StatusBadge, Loading, LoadError, EmptyState } from '../../components/ui';
 import { listPurchases, createPurchase, revertPurchase, listSuppliers } from '../../api/purchases';
 import { listProducts } from '../../api/products';
 import { useUi } from '../../context/UiContext';
+import useData from '../../hooks/useData';
 import { money, dateTime, round2 } from '../../utils/format';
 
 const emptyLine = () => ({ key: Math.random(), productId: '', qty: '', cost: '' });
@@ -18,7 +19,7 @@ function PurchaseForm({ products, suppliers, onSubmit, onCancel }) {
   const setLine = (key, field, value) => setLines((ls) => ls.map((l) => {
     if (l.key !== key) return l;
     const next = { ...l, [field]: value };
-    if (field === 'productId') next.cost = String(products.find((p) => p.id === value)?.cost ?? '');
+    if (field === 'productId') next.cost = String(products.find((p) => String(p.id) === value)?.cost ?? '');
     return next;
   }));
 
@@ -79,24 +80,16 @@ function PurchaseForm({ products, suppliers, onSubmit, onCancel }) {
 
 export default function Purchases() {
   const { toast, confirm } = useUi();
-  const [purchases, setPurchases] = useState(null);
-  const [products, setProducts] = useState([]);
-  const [suppliers, setSuppliers] = useState([]);
+  const { data, error, reload } = useData(() => Promise.all([listPurchases(), listProducts(), listSuppliers()]));
+  const [purchases, products, suppliers] = data ?? [null, [], []];
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(null);
-
-  const load = () => {
-    listPurchases().then(setPurchases);
-    listProducts().then(setProducts);
-    listSuppliers().then(setSuppliers);
-  };
-  useEffect(load, []);
 
   const save = async (data) => {
     const p = await createPurchase(data);
     toast(`${p.reference} saved. Stock updated.`);
     setOpen(false);
-    load();
+    reload();
   };
 
   const revert = async (p) => {
@@ -110,10 +103,10 @@ export default function Purchases() {
     try {
       await revertPurchase(p.id);
       toast('Purchase reverted.');
-      load();
     } catch (err) {
       toast(err.message, 'error');
     }
+    reload();
   };
 
   return (
@@ -121,11 +114,11 @@ export default function Purchases() {
       <PageHeader
         title="Purchases"
         subtitle="Goods received from suppliers. Saving a purchase adds the quantities to stock."
-        actions={<button type="button" className="btn-primary" onClick={() => setOpen(true)}><Icon name="plus" className="h-4 w-4" />New purchase</button>}
+        actions={<button type="button" className="btn-primary" disabled={!data} onClick={() => setOpen(true)}><Icon name="plus" className="h-4 w-4" />New purchase</button>}
       />
 
       <div className="card">
-        {!purchases ? <Loading /> : purchases.length === 0 ? (
+        {error ? <LoadError message={error.message} onRetry={reload} /> : !purchases ? <Loading /> : purchases.length === 0 ? (
           <EmptyState icon="truck" title="No purchases yet" />
         ) : (
           <div className="overflow-x-auto">

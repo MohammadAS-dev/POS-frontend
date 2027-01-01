@@ -7,7 +7,7 @@ const empty = { name: '', email: '', business: '', topic: 'demo', message: '' };
 const faqs = [
   { q: 'Do I need special hardware?', a: 'No. SwiftPOS runs in a web browser on a laptop, tablet or phone. A USB barcode scanner works too, because it simply types the code into the barcode field.' },
   { q: 'Can my cashiers change prices?', a: 'No. Only Admin accounts can add or edit products, record purchases or manage staff. Cashiers can sell and view sales.' },
-  { q: 'Where is my data stored?', a: 'In this first version (phase 1) the demo data is saved in your own browser. Phase 2 adds a secure server and a MySQL database.' },
+  { q: 'Where is my data stored?', a: 'On our server, in a MySQL database. Passwords are stored as hashes, so nobody can read them, and each role only reaches the data it needs.' },
   { q: 'What happens if I make a mistake on a sale?', a: 'An Admin can void the sale from the Sales page. The items go back into stock automatically.' },
 ];
 
@@ -24,6 +24,7 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sendError, setSendError] = useState('');
   const [openFaq, setOpenFaq] = useState(0);
 
   const update = (field) => (e) => {
@@ -37,10 +38,16 @@ export default function Contact() {
     setErrors(found);
     if (Object.keys(found).length) return;
     setSending(true);
-    await sendMessage(form);
-    setSending(false);
-    setSent(true);
-    setForm(empty);
+    setSendError('');
+    try {
+      await sendMessage(form);
+      setSent(true);
+      setForm(empty);
+    } catch (err) {
+      setSendError(err.message);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -115,6 +122,7 @@ export default function Contact() {
                 {errors.message && <p className="field-error">{errors.message}</p>}
               </div>
               <div className="sm:col-span-2">
+                {sendError && <p className="mb-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">{sendError}</p>}
                 <button type="submit" className="btn-primary w-full sm:w-auto" disabled={sending}>
                   {sending ? 'Sending…' : <>Send message <Icon name="arrowRight" className="h-4 w-4" /></>}
                 </button>

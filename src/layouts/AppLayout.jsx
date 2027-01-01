@@ -3,8 +3,6 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Logo from '../components/Logo';
 import Icon from '../components/Icon';
 import { useAuth } from '../context/AuthContext';
-import { useUi } from '../context/UiContext';
-import { resetDb } from '../api/db';
 
 const nav = [
   { to: '/app', label: 'Dashboard', icon: 'dashboard', page: 'dashboard', end: true },
@@ -22,7 +20,6 @@ const linkClass = ({ isActive }) =>
 
 export default function AppLayout() {
   const { user, logout, can } = useAuth();
-  const { confirm } = useUi();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
@@ -32,18 +29,6 @@ export default function AppLayout() {
   const onLogout = () => {
     logout();
     navigate('/login');
-  };
-
-  const onReset = async () => {
-    const ok = await confirm({
-      title: 'Reset demo data?',
-      message: 'All products, sales, purchases and users go back to the original demo data. Your own changes will be lost.',
-      confirmText: 'Reset data',
-      danger: true,
-    });
-    if (!ok) return;
-    resetDb();
-    window.location.assign('/app'); // full reload so every page re-reads the fresh data
   };
 
   const sidebar = (
@@ -75,14 +60,9 @@ export default function AppLayout() {
             <p className="text-xs capitalize text-slate-400">{user.role}</p>
           </div>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" onClick={onReset} className="btn btn-sm bg-white/5 text-slate-300 hover:bg-white/10">
-            <Icon name="refresh" className="h-4 w-4" /> Reset
-          </button>
-          <button type="button" onClick={onLogout} className="btn btn-sm bg-white/5 text-slate-300 hover:bg-white/10">
-            <Icon name="logout" className="h-4 w-4" /> Log out
-          </button>
-        </div>
+        <button type="button" onClick={onLogout} className="btn btn-sm mt-3 w-full bg-white/5 text-slate-300 hover:bg-white/10">
+          <Icon name="logout" className="h-4 w-4" /> Log out
+        </button>
       </div>
     </div>
   );

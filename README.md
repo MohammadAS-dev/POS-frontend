@@ -1,10 +1,10 @@
-# SwiftPOS – Web-Based Point of Sale (Phase 1: Front End)
+# SwiftPOS – Web-Based Point of Sale
 
 **Live site:** https://swiftpos.free.nf
 
-SwiftPOS is a point of sale system for small shops and cafés. Phase 1 is the complete React front end.
-Data is kept in the browser (localStorage) through a mock API layer, so the site runs on any static host.
-Phase 2 will add the Node.js / Express API and the MySQL database.
+SwiftPOS is a point of sale system for small shops and cafés: checkout, stock, purchases, staff accounts and reports.
+The React website talks to a Node.js / Express API, which stores everything in MySQL.
+The live site above still shows phase 1 (demo data in the browser) until phase 2 is deployed.
 
 ## Tech stack
 
@@ -13,24 +13,13 @@ Phase 2 will add the Node.js / Express API and the MySQL database.
 | UI | React 18 (Vite 5) |
 | Routing | React Router 6 |
 | Styling | Tailwind CSS 3 |
-| Data (phase 1) | Mock API in `src/api/` saving to localStorage |
-| Data (phase 2) | Axios → Node.js / Express → MySQL |
+| Requests | Axios |
+| API | Node.js 22+ / Express 5, JWT login, bcrypt |
+| Database | MySQL 8 |
 
 ## Run it locally
 
-```bash
-npm install
-cp .env.example .env   # the address of the API (see below, it must be running to log in)
-npm run dev        # http://localhost:5173
-npm run build      # production files in dist/
-```
-
-Demo accounts: **Mohammad / admin123** (Admin, Mohammad Al Saleh) and **cashier / cashier123** (Cashier).
-
-## Phase 2 API (in progress)
-
-The `server/` folder holds the Express API and the MySQL database. The website already uses it for login, signup and the product pages. The other pages still use the mock API.
-Start MySQL (WAMP), then:
+Start MySQL (WAMP), then the API:
 
 ```bash
 cd server
@@ -38,8 +27,21 @@ npm install
 cp .env.example .env   # then fill in JWT_SECRET
 npm run db:setup       # creates the swiftpos database with demo data
 npm run dev            # http://localhost:5000/api
-npm test
+npm test               # optional: runs the API tests
 ```
+
+And the website, in a second terminal:
+
+```bash
+npm install
+cp .env.example .env   # the address of the API
+npm run dev            # http://localhost:5173
+npm run build          # production files in dist/
+```
+
+Demo accounts: **Mohammad / admin123** (Admin, Mohammad Al Saleh) and **cashier / cashier123** (Cashier).
+
+## API
 
 | Endpoint | Purpose |
 |---|---|
@@ -97,12 +99,16 @@ npm test
 
 ```
 src/
-  api/          mock API (one file per resource) – replaced by Axios calls in phase 2
+  api/          calls to the API with Axios (one file per resource)
   components/   reusable UI (Icon, Modal, ProductForm, badges, cards…)
   context/      AuthContext (login + roles), UiContext (toasts + confirm dialog)
-  hooks/        useCarts (multiple saved carts)
+  hooks/        useCarts (multiple saved carts), useData (loading and errors)
   layouts/      PublicLayout (navbar + footer), AppLayout (sidebar)
   pages/        public pages
   pages/app/    POS app pages
   utils/        money / date helpers
+server/
+  db/           database schema, demo data and setup script
+  src/          Express API: routes, login, validation
+  test/         API tests
 ```
