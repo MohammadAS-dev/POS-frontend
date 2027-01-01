@@ -1,5 +1,7 @@
 import { ApiError } from './errors.js';
 
+export const MAX_MONEY = 99999999.99; // the largest amount a DECIMAL(10,2) column can hold
+
 export const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 const bad = (message) => { throw new ApiError(400, message); };
@@ -42,7 +44,7 @@ export function amount(value, label, { fallback } = {}) {
   if (isBlank(value) && fallback !== undefined) return fallback;
   const n = round2(toNumber(value));
   if (!Number.isFinite(n) || n < 0) bad(`${label} must be a number, 0 or more.`);
-  if (n > 99999999.99) bad(`${label} is too large.`);
+  if (n > MAX_MONEY) bad(`${label} is too large.`);
   return n;
 }
 

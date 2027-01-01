@@ -52,6 +52,10 @@ npm test
 | `GET /api/sales/:id` | One receipt |
 | `POST /api/sales` | Records a sale and lowers the stock |
 | `POST /api/sales/:id/void` | Cancels a sale and returns its items to stock (admin) |
+| `GET /api/purchases`, `GET /api/purchases/:id` | Goods received (admin) |
+| `POST /api/purchases` | Records goods received, raises the stock and updates the cost price (admin) |
+| `POST /api/purchases/:id/revert` | Takes the goods out of stock again (admin) |
+| `GET` / `POST /api/suppliers`, `PUT` / `DELETE /api/suppliers/:id` | Manage suppliers (admin) |
 | `GET /api/categories` | Category list |
 | `POST /api/categories`, `PUT` / `DELETE /api/categories/:id` | Manage categories (admin) |
 | `GET /api/products`, `GET /api/products/:id` | Products (cashiers do not see the cost price) |

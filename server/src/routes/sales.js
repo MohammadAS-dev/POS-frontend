@@ -1,11 +1,10 @@
 import { Router } from 'express';
 import { pool, transaction } from '../db.js';
 import { ApiError } from '../errors.js';
+import { lockProducts } from '../lockProducts.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import { readRange } from '../shopDay.js';
-import { amount, round2, toId, wholeNumber } from '../validate.js';
-
-const MAX_MONEY = 99999999.99; // the largest amount a DECIMAL(10,2) column can hold
+import { amount, MAX_MONEY, round2, toId, wholeNumber } from '../validate.js';
 
 const SALES = `SELECT s.id, s.created_at AS date, s.user_id AS cashierId, u.name AS cashierName,
   s.subtotal, s.discount, s.total, s.payment, s.paid, s.change_amount AS \`change\`, s.status
@@ -48,12 +47,6 @@ function readCart(items) {
     cart.set(id, (cart.get(id) ?? 0) + qty);
   }
   return cart;
-}
-
-// Every sale locks its products in the same order, so two sales never wait for each other.
-async function lockProducts(db, ids) {
-  const [rows] = await db.query('SELECT id, name, price, cost, stock, active FROM products WHERE id IN (?) ORDER BY id FOR UPDATE', [ids]);
-  return new Map(rows.map((p) => [p.id, p]));
 }
 
 export function saleRoutes() {

@@ -5,7 +5,9 @@ import { errorHandler, notFound } from './errors.js';
 import { authRoutes } from './routes/auth.js';
 import { categoryRoutes } from './routes/categories.js';
 import { productRoutes } from './routes/products.js';
+import { purchaseRoutes } from './routes/purchases.js';
 import { saleRoutes } from './routes/sales.js';
+import { supplierRoutes } from './routes/suppliers.js';
 import { userRoutes } from './routes/users.js';
 
 export function createApp() {
@@ -19,6 +21,8 @@ export function createApp() {
   app.use('/api/categories', categoryRoutes());
   app.use('/api/products', productRoutes());
   app.use('/api/sales', saleRoutes());
+  app.use('/api/purchases', purchaseRoutes());
+  app.use('/api/suppliers', supplierRoutes());
   app.use('/api/users', userRoutes());
 
   app.use(notFound);
