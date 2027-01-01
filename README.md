@@ -48,6 +48,10 @@ npm test
 | `GET /api/users`, `GET /api/users/:id` | Accounts, waiting ones first (admin) |
 | `POST /api/users`, `DELETE /api/users/:id` | Add or delete an account (admin). Users with sales can only be disabled |
 | `PATCH /api/users/:id` | Change a user, e.g. `{ "approved": true }`, `{ "active": false }` or `{ "password": "..." }` (admin) |
+| `GET /api/sales?from=2026-12-01&to=2026-12-31` | Sales between two days (default: the last 7 days) |
+| `GET /api/sales/:id` | One receipt |
+| `POST /api/sales` | Records a sale and lowers the stock |
+| `POST /api/sales/:id/void` | Cancels a sale and returns its items to stock (admin) |
 | `GET /api/categories` | Category list |
 | `POST /api/categories`, `PUT` / `DELETE /api/categories/:id` | Manage categories (admin) |
 | `GET /api/products`, `GET /api/products/:id` | Products (cashiers do not see the cost price) |

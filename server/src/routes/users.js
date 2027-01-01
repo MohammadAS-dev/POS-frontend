@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
-import { pool } from '../db.js';
+import { pool, transaction } from '../db.js';
 import { ApiError } from '../errors.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import * as validate from '../validate.js';
@@ -47,22 +47,14 @@ async function readChanges(body) {
  * there is always at least one working admin.
  */
 async function withLock(adminId, targetId, work) {
-  const db = await pool.getConnection();
-  try {
-    await db.beginTransaction();
+  await transaction(async (db) => {
     const [rows] = await db.query('SELECT id, role, active, approved FROM users WHERE id IN (?) ORDER BY id FOR UPDATE', [[adminId, targetId]]);
     const admin = rows.find((u) => u.id === adminId);
     if (!admin?.active || admin.role !== 'admin') throw new ApiError(403, 'Only an admin can do this.');
     const target = rows.find((u) => u.id === targetId);
     if (!target) throw missing();
     await work(db, target);
-    await db.commit();
-  } catch (err) {
-    await db.rollback();
-    throw explain(err);
-  } finally {
-    db.release();
-  }
+  }).catch((err) => { throw explain(err); });
 }
 
 export function userRoutes() {

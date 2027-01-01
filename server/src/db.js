@@ -21,3 +21,19 @@ export const pool = mysql.createPool({ ...dbConfig, database: DB_NAME, connectio
 
 // Runs once for each new connection, before any other query on it.
 pool.pool.on('connection', (connection) => connection.query(SESSION_SQL));
+
+/** Runs work(db) so that all its changes are saved, or none if anything fails. */
+export async function transaction(work) {
+  const db = await pool.getConnection();
+  try {
+    await db.beginTransaction();
+    const result = await work(db);
+    await db.commit();
+    return result;
+  } catch (err) {
+    await db.rollback();
+    throw err;
+  } finally {
+    db.release();
+  }
+}
