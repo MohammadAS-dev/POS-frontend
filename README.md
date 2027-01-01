@@ -80,7 +80,8 @@ Demo accounts: **Mohammad / admin123** (Admin, Mohammad Al Saleh) and **cashier 
 | `/contact` | Contact (validated form + FAQ) | Public |
 | `/login` | Login | Public |
 | `/signup` | Sign up (an admin approves the account) | Public |
-| `/app` | Dashboard / daily report | Admin, Cashier |
+| `/app` | **Admin dashboard**: whole shop, daily report with profit, signups to approve, messages | Admin |
+| `/app` | **User dashboard**: the cashier's own sales, cash collected, stock alerts | Cashier |
 | `/app/checkout` | Sales screen with multiple carts | Admin, Cashier |
 | `/app/sales` | Sales history | Admin, Cashier |
 | `/app/sales/:saleId` | **Dynamic** – receipt for one sale | Admin, Cashier |

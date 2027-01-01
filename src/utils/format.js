@@ -33,4 +33,7 @@ export const stockLevel = (product) => {
   return 'ok';
 };
 
+/** Products that are low or out of stock, the emptiest first. */
+export const lowStock = (products) => products.filter((p) => stockLevel(p) !== 'ok').sort((a, b) => a.stock - b.stock);
+
 export const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;

@@ -47,6 +47,7 @@ const features = [
       'Revenue, number of sales, average sale and profit per day',
       'Revenue chart for the last 7 days',
       'Best-selling products of the last 30 days',
+      'Cashiers get their own dashboard with their own sales',
       'Sales history with date filter; void a sale to return stock',
     ],
   },
