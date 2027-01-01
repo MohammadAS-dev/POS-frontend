@@ -11,5 +11,5 @@ export const config = {
 
 // A missing or short secret would let someone forge tokens, so refuse to start.
 if (config.jwtSecret.length < 32) {
-  throw new Error('JWT_SECRET in server/.env must be at least 32 characters. See .env.example.');
+  throw new Error('JWT_SECRET in backend/.env must be at least 32 characters. See .env.example.');
 }

@@ -22,7 +22,7 @@ The live site above still shows phase 1 (demo data in the browser) until phase 2
 Start MySQL (WAMP), then the API:
 
 ```bash
-cd server
+cd backend
 npm install
 cp .env.example .env   # then fill in JWT_SECRET
 npm run db:setup       # creates the swiftpos database with demo data
@@ -33,10 +33,11 @@ npm test               # optional: runs the API tests
 And the website, in a second terminal:
 
 ```bash
+cd frontend
 npm install
 cp .env.example .env   # the address of the API
 npm run dev            # http://localhost:5173
-npm run build          # production files in dist/
+npm run build          # production files in frontend/dist/
 ```
 
 Demo accounts: **Mohammad / admin123** (Admin, Mohammad Al Saleh) and **cashier / cashier123** (Cashier).
@@ -92,24 +93,27 @@ Demo accounts: **Mohammad / admin123** (Admin, Mohammad Al Saleh) and **cashier 
 
 ## Deploy to InfinityFree
 
-1. `npm run build`
-2. Upload **everything inside `dist/`** (including the hidden `.htaccess`) to the `htdocs` folder.
+1. In `frontend/`, run `npm run build`
+2. Upload **everything inside `frontend/dist/`** (including the hidden `.htaccess`) to the `htdocs` folder.
 3. The `.htaccess` file sends every route to `index.html`, so links like `/app/products/3` work on refresh.
 
 ## Folder structure
 
 ```
-src/
-  api/          calls to the API with Axios (one file per resource)
-  components/   reusable UI (Icon, Modal, ProductForm, badges, cards…)
-  context/      AuthContext (login + roles), UiContext (toasts + confirm dialog)
-  hooks/        useCarts (multiple saved carts), useData (loading and errors)
-  layouts/      PublicLayout (navbar + footer), AppLayout (sidebar)
-  pages/        public pages
-  pages/app/    POS app pages
-  utils/        money / date helpers
-server/
-  db/           database schema, demo data and setup script
-  src/          Express API: routes, login, validation
-  test/         API tests
+frontend/         the React website
+  src/
+    api/          calls to the API with Axios (one file per resource)
+    components/   reusable UI (Icon, Modal, ProductForm, badges, cards…)
+    context/      AuthContext (login + roles), UiContext (toasts + confirm dialog)
+    hooks/        useCarts (multiple saved carts), useData (loading and errors)
+    layouts/      PublicLayout (navbar + footer), AppLayout (sidebar)
+    pages/        public pages
+    pages/app/    POS app pages
+    utils/        money / date helpers
+  public/         files copied as they are (.htaccess, favicon)
+backend/          the Node.js / Express API
+  db/             database schema, demo data and setup script
+  src/            Express API: routes, login, validation
+  test/           API tests
+report/           project report and its screenshots
 ```
