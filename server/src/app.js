@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { config } from './config.js';
+import { pool } from './db.js';
 import { errorHandler, notFound } from './errors.js';
 import { authRoutes } from './routes/auth.js';
 import { categoryRoutes } from './routes/categories.js';
@@ -18,6 +19,12 @@ export function createApp() {
   app.set('trust proxy', config.trustProxy);
   app.use(cors({ origin: config.clientUrls }));
   app.use(express.json({ limit: '100kb' }));
+
+  // The host calls this to know that the API and its database work.
+  app.get('/api/health', async (req, res) => {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ok' });
+  });
 
   app.use('/api/auth', authRoutes());
   app.use('/api/categories', categoryRoutes());

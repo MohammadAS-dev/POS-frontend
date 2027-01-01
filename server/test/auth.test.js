@@ -65,6 +65,10 @@ test('correct login returns a token that works, and no password hash', async () 
   assert.deepEqual(again.data.user, data.user);
 });
 
+test('the health check answers without a login', async () => {
+  assert.deepEqual(await call('/api/health'), { status: 200, data: { status: 'ok' } });
+});
+
 test('wrong password and unknown username get the same answer', async () => {
   const wrong = await login({ username, password: 'wrong' });
   const unknown = await login({ username: 'nobody_here', password });

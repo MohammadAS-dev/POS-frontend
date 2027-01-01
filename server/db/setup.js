@@ -1,5 +1,6 @@
 // Creates the database, its tables and the demo data.
 //   npm run db:setup   first time (stops if the tables already exist)
+//   npm run db:init    for hosting: runs on every deploy, and only fills an empty database
 //   npm run db:reset   DELETES everything in the SwiftPOS tables and starts again
 import { readFile } from 'node:fs/promises';
 import bcrypt from 'bcryptjs';
@@ -9,6 +10,7 @@ import * as seed from './seedData.js';
 
 const DAYS = 90; // sales history, enough for monthly reports
 const reset = process.argv.includes('--reset');
+const onlyIfEmpty = process.argv.includes('--if-empty');
 // Children first, so foreign keys never block a DROP.
 const TABLES = ['messages', 'purchase_items', 'purchases', 'sale_items', 'sales', 'suppliers', 'customers', 'products', 'categories', 'users'];
 
@@ -58,8 +60,19 @@ function buildSales() {
   return sales.sort((a, b) => a.date - b.date);
 }
 
+// The demo admin password is public (README), so an online shop must set its own.
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+function checkAdminPassword() {
+  if (!ADMIN_PASSWORD && process.env.NODE_ENV !== 'production') return;
+  if (ADMIN_PASSWORD.length < 10) throw new Error('Set ADMIN_PASSWORD to a private password of at least 10 characters.');
+  if (Buffer.byteLength(ADMIN_PASSWORD) > 72) throw new Error('ADMIN_PASSWORD is too long.');
+}
+
 async function fill(db) {
-  const users = await Promise.all(seed.users.map(async (u) => [u.name, u.username, await bcrypt.hash(u.password, 10), u.role]));
+  const users = await Promise.all(seed.users.map(async (u) => {
+    const password = (u.role === 'admin' && ADMIN_PASSWORD) || u.password;
+    return [u.name, u.username, await bcrypt.hash(password, 10), u.role];
+  }));
   await db.query('INSERT INTO users (name, username, password_hash, role) VALUES ?', [users]);
   await db.query('INSERT INTO categories (name) VALUES ?', [seed.categories.map((c) => [c])]);
   await db.query('INSERT INTO products (name, sku, category_id, price, cost, stock, low_stock, icon) VALUES ?', [seed.products]);
@@ -95,9 +108,16 @@ async function main() {
     await db.query('USE ??', [DB_NAME]);
 
     const [existing] = await db.query('SHOW TABLES');
+    if (existing.length && onlyIfEmpty) {
+      const [[{ n }]] = await db.query('SELECT COUNT(*) AS n FROM users');
+      if (!n) throw new Error('The tables exist but have no users: an earlier setup did not finish. Run: npm run db:reset');
+      console.log(`Database "${DB_NAME}" is already set up. Nothing changed.`);
+      return;
+    }
     if (existing.length && !reset) {
       throw new Error(`Database "${DB_NAME}" already has tables. To erase it and start again, run: npm run db:reset`);
     }
+    checkAdminPassword();
     if (reset) await db.query('DROP TABLE IF EXISTS ??', [TABLES]);
 
     await db.query(await readFile(new URL('./schema.sql', import.meta.url), 'utf8'));
