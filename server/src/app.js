@@ -4,8 +4,10 @@ import { config } from './config.js';
 import { errorHandler, notFound } from './errors.js';
 import { authRoutes } from './routes/auth.js';
 import { categoryRoutes } from './routes/categories.js';
+import { messageRoutes } from './routes/messages.js';
 import { productRoutes } from './routes/products.js';
 import { purchaseRoutes } from './routes/purchases.js';
+import { reportRoutes } from './routes/reports.js';
 import { saleRoutes } from './routes/sales.js';
 import { supplierRoutes } from './routes/suppliers.js';
 import { userRoutes } from './routes/users.js';
@@ -23,6 +25,8 @@ export function createApp() {
   app.use('/api/sales', saleRoutes());
   app.use('/api/purchases', purchaseRoutes());
   app.use('/api/suppliers', supplierRoutes());
+  app.use('/api/reports', reportRoutes());
+  app.use('/api/messages', messageRoutes());
   app.use('/api/users', userRoutes());
 
   app.use(notFound);

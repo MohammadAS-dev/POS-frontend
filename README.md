@@ -56,6 +56,10 @@ npm test
 | `POST /api/purchases` | Records goods received, raises the stock and updates the cost price (admin) |
 | `POST /api/purchases/:id/revert` | Takes the goods out of stock again (admin) |
 | `GET` / `POST /api/suppliers`, `PUT` / `DELETE /api/suppliers/:id` | Manage suppliers (admin) |
+| `GET /api/reports/daily?day=2026-12-29` | Totals for one day (only admins see the profit) |
+| `GET /api/reports/revenue`, `GET /api/reports/best-sellers` | Revenue per day and top products, with optional `from` and `to` |
+| `POST /api/messages` | Contact form (no login) |
+| `GET /api/messages`, `DELETE /api/messages/:id` | Read and delete messages (admin) |
 | `GET /api/categories` | Category list |
 | `POST /api/categories`, `PUT` / `DELETE /api/categories/:id` | Manage categories (admin) |
 | `GET /api/products`, `GET /api/products/:id` | Products (cashiers do not see the cost price) |

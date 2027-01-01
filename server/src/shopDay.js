@@ -36,10 +36,10 @@ export function readDay(value, label) {
   return value;
 }
 
-/** Reads ?from=&to= (both days included). Without them: the last 7 days. */
-export function readRange(query) {
+/** Reads ?from=&to= (both days included). Without from: the last 7 days, or as many as asked. */
+export function readRange(query, days = 7) {
   const to = query.to ? readDay(query.to, 'To') : shopDay();
-  const from = query.from ? readDay(query.from, 'From') : addDays(to, -6);
+  const from = query.from ? readDay(query.from, 'From') : addDays(to, 1 - days);
   if (from > to) throw new ApiError(400, 'The first date must be before the last date.');
   if (addDays(from, 366) < to) throw new ApiError(400, 'Choose a period of one year or less.');
   return { from, to, start: startOfDay(from), end: startOfDay(addDays(to, 1)) };
