@@ -20,6 +20,7 @@ Phase 2 will add the Node.js / Express API and the MySQL database.
 
 ```bash
 npm install
+cp .env.example .env   # the address of the API (see below, it must be running to log in)
 npm run dev        # http://localhost:5173
 npm run build      # production files in dist/
 ```
@@ -28,7 +29,7 @@ Demo accounts: **Mohammad / admin123** (Admin, Mohammad Al Saleh) and **cashier 
 
 ## Phase 2 API (in progress)
 
-The `server/` folder holds the Express API and the MySQL database. The website does not use it yet.
+The `server/` folder holds the Express API and the MySQL database. The website already uses it for login and signup. The other pages still use the mock API.
 Start MySQL (WAMP), then:
 
 ```bash
@@ -76,6 +77,7 @@ npm test
 | `/features` | Features | Public |
 | `/contact` | Contact (validated form + FAQ) | Public |
 | `/login` | Login | Public |
+| `/signup` | Sign up (an admin approves the account) | Public |
 | `/app` | Dashboard / daily report | Admin, Cashier |
 | `/app/checkout` | Sales screen with multiple carts | Admin, Cashier |
 | `/app/sales` | Sales history | Admin, Cashier |

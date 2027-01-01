@@ -25,7 +25,12 @@ export default function PublicLayout() {
 
   const cta = user
     ? <Link to="/app" className="btn-primary">Open app <Icon name="arrowRight" className="h-4 w-4" /></Link>
-    : <Link to="/login" className="btn-primary">Log in</Link>;
+    : (
+      <div className="flex gap-2">
+        <Link to="/login" className="btn-ghost">Log in</Link>
+        <Link to="/signup" className="btn-primary">Sign up</Link>
+      </div>
+    );
 
   return (
     <div className="flex min-h-screen flex-col bg-white">

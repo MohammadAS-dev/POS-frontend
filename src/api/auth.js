@@ -1,36 +1,24 @@
-import { getDb, respond, fail } from './db';
+import { getSession, http, setSession } from './client';
 
-const SESSION_KEY = 'swiftpos_session_v2';
+export const currentUser = () => getSession()?.user ?? null;
 
-const publicUser = ({ password, ...user }) => user;
-
-export function login(username, password) {
-  const user = getDb().users.find(
-    (u) => u.username.toLowerCase() === username.trim().toLowerCase() && u.password === password,
-  );
-  if (!user) return fail('Wrong username or password.');
-  if (!user.active) return fail('This account is disabled. Ask the admin.');
-  const session = publicUser(user);
-  try {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  } catch {
-    // session only lasts for this visit
-  }
-  return respond(session, 300);
+export async function login(username, password) {
+  setSession(null); // a wrong password must not look like an expired session
+  const session = await http.post('/auth/login', { username, password });
+  setSession(session);
+  return session.user;
 }
 
-export function logout() {
-  try {
-    localStorage.removeItem(SESSION_KEY);
-  } catch {
-    // nothing to clear
-  }
+/** Creates a cashier account. It opens once an admin approves it. */
+export const signup = (data) => http.post('/auth/signup', data);
+
+/** Asks the server who is logged in, because the role may have changed since the login. */
+export async function refreshUser() {
+  const { token } = getSession();
+  const { user } = await http.get('/auth/me');
+  if (getSession()?.token !== token) return null; // logged out or switched user meanwhile
+  setSession({ token, user });
+  return user;
 }
 
-export function getSession() {
-  try {
-    return JSON.parse(localStorage.getItem(SESSION_KEY)) || null;
-  } catch {
-    return null;
-  }
-}
+export const logout = () => setSession(null);

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
+import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 
 const demoAccounts = [
@@ -14,7 +15,6 @@ export default function Login() {
   const location = useLocation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -73,30 +73,16 @@ export default function Login() {
             </div>
             <div>
               <label htmlFor="password" className="label">Password</label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  className="input pr-10"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                />
-                <button
-                  type="button"
-                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600"
-                  onClick={() => setShowPassword((s) => !s)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  <Icon name="eye" className="h-4 w-4" />
-                </button>
-              </div>
+              <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
             </div>
             {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">{error}</p>}
             <button type="submit" className="btn-primary w-full py-2.5" disabled={loading}>
               {loading ? 'Logging in…' : 'Log in'}
             </button>
           </form>
+          <p className="mt-4 text-center text-sm text-slate-500">
+            New here? <Link to="/signup" className="font-semibold text-brand-600 hover:underline">Create an account</Link>
+          </p>
 
           <div className="mt-6 border-t border-slate-200 pt-5">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Demo accounts</p>
