@@ -20,6 +20,7 @@ import Sales from './pages/app/Sales';
 import SaleDetail from './pages/app/SaleDetail';
 import Purchases from './pages/app/Purchases';
 import Users from './pages/app/Users';
+import Settings from './pages/app/Settings';
 
 export default function App() {
   return (
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="sales/:saleId" element={<RequireAuth page="sales"><SaleDetail /></RequireAuth>} />
           <Route path="purchases" element={<RequireAuth page="purchases"><Purchases /></RequireAuth>} />
           <Route path="users" element={<RequireAuth page="users"><Users /></RequireAuth>} />
+          <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Route>
       </Routes>

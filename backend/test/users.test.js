@@ -131,3 +131,32 @@ test('users without history are deleted, users with sales are kept', async () =>
   assert.match(refused.data.message, /Disable it instead/);
   assert.equal((await api.call('admin', 'GET', `/users/${seller.id}`)).status, 200);
 });
+
+test('everyone can change their own name, but not their role or username', async () => {
+  const user = await create();
+  api.tokens.self = createToken(user.id);
+  const { status, data } = await api.call('self', 'PATCH', '/auth/me', { name: ' New Name ', role: 'admin', username: 'other' });
+  assert.equal(status, 200);
+  assert.deepEqual(data.user, { id: user.id, name: 'New Name', username: user.username, role: 'cashier' });
+  assert.deepEqual((await api.call('self', 'GET', '/auth/me')).data.user, data.user);
+  assert.equal((await api.call('self', 'PATCH', '/auth/me', { name: ' ' })).status, 400);
+  assert.equal((await api.call(null, 'PATCH', '/auth/me', { name: 'X' })).status, 401);
+});
+
+test('changing your own password needs the current one', async () => {
+  const user = await create();
+  api.tokens.self = createToken(user.id);
+  const set = (currentPassword, newPassword) => api.call('self', 'POST', '/auth/password', { currentPassword, newPassword });
+
+  assert.equal((await api.call(null, 'POST', '/auth/password', {})).status, 401);
+  assert.equal((await set(undefined, 'new-password')).status, 400);
+  assert.equal((await set(password, '123')).status, 400);
+  assert.equal((await set('wrong', 'new-password')).status, 400);
+  assert.equal((await set(password, 'new-password')).status, 204);
+  assert.equal((await login(user.username)).status, 401);
+  assert.equal((await login(user.username, 'new-password')).status, 200);
+
+  for (let i = 0; i < 3; i += 1) assert.equal((await set('wrong', 'other-password')).status, 400);
+  assert.equal((await set('wrong', 'other-password')).status, 429);
+  assert.equal((await set('new-password', 'other-password')).status, 429); // blocked, even if right
+});

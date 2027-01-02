@@ -50,6 +50,9 @@ export default function AppLayout() {
         <p className="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Website</p>
         <NavLink to="/" className={linkClass}><Icon name="home" />Public site</NavLink>
       </nav>
+      <div className="p-3">
+        <NavLink to="/app/settings" className={linkClass}><Icon name="settings" />Settings</NavLink>
+      </div>
       <div className="border-t border-white/10 p-4">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">

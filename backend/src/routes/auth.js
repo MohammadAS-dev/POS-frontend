@@ -15,6 +15,7 @@ export function authRoutes() {
   const router = Router();
 
   const attempts = createLoginAttempts();
+  const passwordAttempts = createLoginAttempts('wrong passwords'); // wrong current passwords on the settings page
 
   // Second limit for one address trying many different usernames.
   // It is higher because everyone in a shop usually shares one address.
@@ -84,6 +85,34 @@ export function authRoutes() {
   });
 
   router.get('/me', requireAuth, (req, res) => res.json({ user: req.user }));
+
+  // Settings page: everyone can change their own name, but not their username or role.
+  router.patch('/me', requireAuth, async (req, res) => {
+    const name = validate.text(req.body?.name, 'Name', 100);
+    await pool.execute('UPDATE users SET name = ? WHERE id = ?', [name, req.user.id]);
+    res.json({ user: { ...req.user, name } });
+  });
+
+  // The current password is asked again, in case someone left the till logged in.
+  // A wrong one answers 400, because 401 would log the user out of the website.
+  router.post('/password', requireAuth, async (req, res) => {
+    const { currentPassword, newPassword } = req.body ?? {};
+    if (typeof currentPassword !== 'string' || !currentPassword) throw new ApiError(400, 'Enter your current password.');
+    validate.password(newPassword);
+
+    const key = req.user.id;
+    passwordAttempts.check(key);
+    const [[row]] = await pool.execute('SELECT password_hash FROM users WHERE id = ?', [key]);
+    if (!row || !(await bcrypt.compare(currentPassword, row.password_hash))) {
+      passwordAttempts.fail(key);
+      throw new ApiError(400, 'Your current password is wrong.');
+    }
+    passwordAttempts.check(key); // may have been blocked while this password was being checked
+    passwordAttempts.clear(key);
+
+    await pool.execute('UPDATE users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(newPassword, 10), key]);
+    res.status(204).end();
+  });
 
   return router;
 }

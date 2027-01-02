@@ -59,7 +59,7 @@ const features = [
       'Login page with Admin and Cashier roles',
       'Staff can sign up; an admin approves each account',
       'Cashiers see only checkout, sales and the dashboard',
-      'Admins add staff, change roles, reset passwords, disable accounts',
+      'Admins add staff, change roles, disable accounts',
     ],
   },
   {

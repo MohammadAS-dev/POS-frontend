@@ -34,11 +34,16 @@ export function AuthProvider({ children }) {
     return loggedIn;
   };
 
+  const updateProfile = async (changes) => {
+    const updated = await authApi.updateProfile(changes);
+    if (updated) setUser(updated);
+  };
+
   const can = (page) => Boolean(user && ROLE_ACCESS[user.role]?.includes(page));
   const isAdmin = user?.role === 'admin';
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, can, isAdmin }}>
+    <AuthContext.Provider value={{ user, login, logout, updateProfile, can, isAdmin }}>
       {children}
     </AuthContext.Provider>
   );

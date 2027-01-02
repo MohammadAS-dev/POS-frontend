@@ -21,4 +21,16 @@ export async function refreshUser() {
   return user;
 }
 
+/** Changes the name of the logged-in user. */
+export async function updateProfile(changes) {
+  const { token } = getSession();
+  const { user } = await http.patch('/auth/me', changes);
+  if (getSession()?.token !== token) return null; // logged out meanwhile
+  setSession({ token, user });
+  return user;
+}
+
+export const changePassword = (currentPassword, newPassword) =>
+  http.post('/auth/password', { currentPassword, newPassword });
+
 export const logout = () => setSession(null);

@@ -70,8 +70,6 @@ export default function Users() {
   const { toast, confirm } = useUi();
   const { data: users, error, reload } = useData(listUsers);
   const [adding, setAdding] = useState(false);
-  const [resetFor, setResetFor] = useState(null);
-  const [newPassword, setNewPassword] = useState('');
 
   const change = async (u, changes, message) => {
     try {
@@ -98,18 +96,6 @@ export default function Users() {
       toast(err.message, 'error');
     }
     reload();
-  };
-
-  const savePassword = async (e) => {
-    e.preventDefault();
-    try {
-      await updateUser(resetFor.id, { password: newPassword });
-      toast(`Password changed for ${resetFor.name}.`);
-      setResetFor(null);
-      setNewPassword('');
-    } catch (err) {
-      toast(err.message, 'error');
-    }
   };
 
   return (
@@ -164,7 +150,6 @@ export default function Users() {
                         {!u.approved && (
                           <button type="button" className="btn-primary btn-sm" onClick={() => change(u, { approved: true }, `${u.name} can now log in.`)}><Icon name="check" className="h-4 w-4" />Approve</button>
                         )}
-                        <button type="button" className="btn-ghost btn-sm" onClick={() => setResetFor(u)}><Icon name="lock" className="h-4 w-4" />Password</button>
                         {!self && (
                           <button type="button" className="rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600" onClick={() => remove(u)} aria-label={`Delete ${u.name}`}>
                             <Icon name="trash" className="h-4 w-4" />
@@ -213,16 +198,6 @@ export default function Users() {
             }}
           />
         )}
-      </Modal>
-
-      <Modal open={Boolean(resetFor)} onClose={() => setResetFor(null)} title={`New password for ${resetFor?.name}`} size="sm">
-        <form onSubmit={savePassword} className="space-y-4">
-          <input type="password" className="input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="At least 6 characters" autoFocus autoComplete="new-password" aria-label="New password" />
-          <div className="flex justify-end gap-2">
-            <button type="button" className="btn-outline" onClick={() => setResetFor(null)}>Cancel</button>
-            <button type="submit" className="btn-primary">Save password</button>
-          </div>
-        </form>
       </Modal>
     </>
   );

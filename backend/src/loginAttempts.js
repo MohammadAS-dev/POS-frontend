@@ -9,7 +9,7 @@ const BLOCK_MS = BLOCK_MINUTES * 60 * 1000;
  * 10 minutes, then the count starts again from zero.
  * Kept in memory, so restarting the server clears it.
  */
-export function createLoginAttempts() {
+export function createLoginAttempts(what = 'failed logins') {
   const entries = new Map(); // key -> { failures, blocked, until }
 
   const current = (key) => {
@@ -25,7 +25,7 @@ export function createLoginAttempts() {
     const entry = current(key);
     if (!entry?.blocked) return;
     const minutes = Math.ceil((entry.until - Date.now()) / 60000);
-    throw new ApiError(429, `Too many failed logins. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`);
+    throw new ApiError(429, `Too many ${what}. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`);
   };
 
   return {
