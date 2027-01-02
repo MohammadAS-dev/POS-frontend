@@ -115,5 +115,4 @@ backend/          the Node.js / Express API
   db/             database schema, demo data and setup script
   src/            Express API: routes, login, validation
   test/           API tests
-report/           project report and its screenshots
 ```
