@@ -49,6 +49,8 @@ Demo accounts: **Mohammad / admin123** (Admin, Mohammad Al Saleh) and **cashier 
 | `POST /api/auth/signup` | Creates a cashier account that waits for an admin's approval |
 | `POST /api/auth/login` | Checks the password and returns a token |
 | `GET /api/auth/me` | Returns the logged-in user |
+| `PATCH /api/auth/me` | Changes your own name |
+| `POST /api/auth/password` | Changes your own password; needs the current one |
 | `GET /api/users`, `GET /api/users/:id` | Accounts, waiting ones first (admin) |
 | `POST /api/users`, `DELETE /api/users/:id` | Add or delete an account (admin). Users with sales can only be disabled |
 | `PATCH /api/users/:id` | Change a user, e.g. `{ "approved": true }`, `{ "active": false }` or `{ "password": "..." }` (admin) |
@@ -90,12 +92,58 @@ Demo accounts: **Mohammad / admin123** (Admin, Mohammad Al Saleh) and **cashier 
 | `/app/products/:productId` | **Dynamic** – product details & history | Admin |
 | `/app/purchases` | Stock in from suppliers | Admin |
 | `/app/users` | Users & roles | Admin |
+| `/app/settings` | Settings: your own name and password | Admin, Cashier |
 
-## Deploy to InfinityFree
+## Deploy the API to Railway
 
-1. In `frontend/`, run `npm run build`
-2. Upload **everything inside `frontend/dist/`** (including the hidden `.htaccess`) to the `htdocs` folder.
-3. The `.htaccess` file sends every route to `index.html`, so links like `/app/products/3` work on refresh.
+Railway deploys the code that is on GitHub, so commit and push first. Its settings are made in the dashboard:
+new services cannot use a `railway.json` file any more.
+
+1. Create a project and add a **MySQL** database to it. Keep its name `MySQL`.
+2. Add an **Empty Service** and name it `api`. In **Settings**:
+
+   | Setting | Value |
+   |---|---|
+   | Root Directory | `/backend` |
+   | Pre-Deploy Command | `npm run db:init` (creates the tables and demo data the first time, then changes nothing) |
+   | Start Command | `npm start` |
+   | Healthcheck Path | `/api/health` |
+
+3. In the `api` service's **Variables**, open the raw editor and paste this. Fill in the two empty values there, never in this file:
+
+   ```
+   NODE_ENV=production
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   DB_NAME=${{MySQL.MYSQLDATABASE}}
+   CLIENT_URL=https://swiftpos.free.nf,http://swiftpos.free.nf
+   TRUST_PROXY=1
+   JWT_SECRET=
+   ADMIN_PASSWORD=
+   ```
+
+   - `JWT_SECRET`: run `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` and paste the result.
+   - `ADMIN_PASSWORD`: at least 10 characters. It replaces `admin123` online, and is only used when the database is first filled.
+   - Do not set `PORT`; Railway does. Addresses in `CLIENT_URL` have no `/` at the end.
+
+4. Under **Source**, connect this GitHub repository (branch `main`), then click **Deploy**.
+5. In **Settings > Networking**, generate a domain. `https://YOUR-DOMAIN/api/health` must show `{"status":"ok"}`.
+
+On the free plan the API and database sleep when nobody uses them, so the first visit after a break is slow.
+
+## Deploy the website to InfinityFree
+
+1. Create `frontend/.env.production` with the address of the API. `npm run build` uses it instead of `.env`:
+
+   ```
+   VITE_API_URL=https://YOUR-DOMAIN/api
+   ```
+
+2. In `frontend/`, run `npm run build`
+3. Upload **everything inside `frontend/dist/`** (including the hidden `.htaccess`) to the `htdocs` folder, replacing the old files.
+4. The `.htaccess` file sends every route to `index.html`, so links like `/app/products/3` work on refresh.
 
 ## Folder structure
 

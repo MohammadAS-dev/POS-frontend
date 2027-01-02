@@ -5,7 +5,7 @@
 import { readFile } from 'node:fs/promises';
 import bcrypt from 'bcryptjs';
 import mysql from 'mysql2/promise';
-import { dbConfig, DB_NAME, SESSION_SQL, pool } from '../src/db.js';
+import { dbConfig, DB_NAME, SESSION_SQL, pool, whenReady } from '../src/db.js';
 import * as seed from './seedData.js';
 
 const DAYS = 90; // sales history, enough for monthly reports
@@ -101,7 +101,7 @@ async function fill(db) {
 }
 
 async function main() {
-  const db = await mysql.createConnection({ ...dbConfig, multipleStatements: true });
+  const db = await whenReady(() => mysql.createConnection({ ...dbConfig, multipleStatements: true }));
   try {
     await db.query(SESSION_SQL);
     await db.query('CREATE DATABASE IF NOT EXISTS ?? CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci', [DB_NAME]);
